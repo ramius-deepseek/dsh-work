@@ -1,7 +1,8 @@
 /* =========================================================
    Nexa AI — landing page behaviour
-   Sticky header, mobile navigation, scroll reveals, counters,
-   hero canvas animation, and the contact form.
+   Sticky header, scroll progress, mobile navigation, scroll reveals,
+   counters, hero canvas, animated chart, card spotlights, marquee,
+   and the contact form.
    ========================================================= */
 
 (function () {
@@ -35,6 +36,128 @@
 
   updateHeader();
   window.addEventListener("scroll", updateHeader, { passive: true });
+
+  /* -------------------------------------------------------
+     Scroll progress bar
+     ------------------------------------------------------- */
+  var progressBar = doc.querySelector("[data-scroll-progress]");
+
+  if (progressBar) {
+    var progressFrame = null;
+
+    var updateScrollProgress = function () {
+      progressFrame = null;
+
+      var scrollable = doc.documentElement.scrollHeight - window.innerHeight;
+      var progress = scrollable > 0 ? window.scrollY / scrollable : 0;
+      progress = Math.min(1, Math.max(0, progress));
+
+      progressBar.style.transform = "scaleX(" + progress + ")";
+    };
+
+    var requestScrollProgress = function () {
+      if (progressFrame === null) {
+        progressFrame = window.requestAnimationFrame(updateScrollProgress);
+      }
+    };
+
+    updateScrollProgress();
+    window.addEventListener("scroll", requestScrollProgress, { passive: true });
+    window.addEventListener("resize", requestScrollProgress);
+  }
+
+  /* -------------------------------------------------------
+     Animated hero chart
+     ------------------------------------------------------- */
+  var heroVisual = doc.querySelector(".hero-visual");
+  var chartLine = heroVisual ? heroVisual.querySelector("[data-chart-line]") : null;
+  var chartStarted = false;
+
+  var startChart = function () {
+    if (chartStarted || !heroVisual) return;
+    chartStarted = true;
+
+    heroVisual.classList.add("is-chart-ready");
+
+    if (!chartLine || typeof chartLine.getTotalLength !== "function") return;
+
+    var length = chartLine.getTotalLength();
+    chartLine.style.strokeDasharray = String(length);
+    chartLine.style.strokeDashoffset = String(length);
+
+    if (prefersReducedMotion) {
+      chartLine.style.strokeDashoffset = "0";
+      return;
+    }
+
+    window.requestAnimationFrame(function () {
+      chartLine.style.transition = "stroke-dashoffset 1.9s cubic-bezier(0.2, 0.65, 0.2, 1) 0.3s";
+      chartLine.style.strokeDashoffset = "0";
+    });
+  };
+
+  if (heroVisual) {
+    if (!("IntersectionObserver" in window) || prefersReducedMotion) {
+      startChart();
+    } else {
+      var chartObserver = new IntersectionObserver(
+        function (entries, observer) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              startChart();
+              observer.disconnect();
+            }
+          });
+        },
+        { threshold: 0.25 }
+      );
+
+      chartObserver.observe(heroVisual);
+    }
+  }
+
+  /* -------------------------------------------------------
+     Logo marquee pause control
+     ------------------------------------------------------- */
+  var marqueeToggle = doc.querySelector("[data-marquee-toggle]");
+  var logoTrack = doc.querySelector("[data-logo-track]");
+
+  if (marqueeToggle && logoTrack) {
+    var marqueePaused = false;
+
+    var syncMarqueeControl = function () {
+      marqueeToggle.setAttribute("aria-pressed", String(marqueePaused));
+      marqueeToggle.setAttribute("aria-label", marqueePaused ? "Play logo animation" : "Pause logo animation");
+      marqueeToggle.textContent = marqueePaused ? "Play" : "Pause";
+      logoTrack.setAttribute("data-paused", String(marqueePaused));
+    };
+
+    marqueeToggle.addEventListener("click", function () {
+      marqueePaused = !marqueePaused;
+      syncMarqueeControl();
+    });
+
+    syncMarqueeControl();
+  }
+
+  /* -------------------------------------------------------
+     Pointer spotlight on cards
+     ------------------------------------------------------- */
+  var spotlightCards = Array.prototype.slice.call(doc.querySelectorAll("[data-spotlight]"));
+  var canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+  if (spotlightCards.length && canHover.matches && !prefersReducedMotion) {
+    spotlightCards.forEach(function (card) {
+      card.addEventListener("pointermove", function (event) {
+        var rect = card.getBoundingClientRect();
+        var x = ((event.clientX - rect.left) / rect.width) * 100;
+        var y = ((event.clientY - rect.top) / rect.height) * 100;
+
+        card.style.setProperty("--spot-x", x.toFixed(2) + "%");
+        card.style.setProperty("--spot-y", y.toFixed(2) + "%");
+      });
+    });
+  }
 
   /* -------------------------------------------------------
      Mobile navigation

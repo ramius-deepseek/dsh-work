@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js">
+<html lang="en" class="no-js" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nexa AI — AI consulting that ships</title>
   <meta name="description" content="Nexa AI is an AI consulting and engineering studio. We help leadership teams design, build, and scale AI systems that deliver measurable business outcomes.">
-  <meta name="theme-color" content="#05080f">
+  <meta name="theme-color" content="#020409">
+  <meta name="color-scheme" content="dark">
   <meta property="og:title" content="Nexa AI — AI consulting that ships">
   <meta property="og:description" content="From first workshop to production monitoring: senior AI expertise embedded with your team.">
   <meta property="og:type" content="website">
@@ -17,6 +18,14 @@
   <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
 </head>
 <body id="top">
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-blob ambient-blob-a"></span>
+    <span class="ambient-blob ambient-blob-b"></span>
+    <span class="ambient-blob ambient-blob-c"></span>
+    <span class="ambient-grid"></span>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"><span data-scroll-progress></span></div>
+
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <header class="site-header" data-header>
@@ -115,7 +124,7 @@
                     <line x1="0" y1="135" x2="400" y2="135" />
                   </g>
                   <path class="chart-area" d="M0 118 C40 112 60 104 95 100 S150 78 185 82 S250 52 285 44 S350 22 392 14 L392 140 L0 140 Z" fill="url(#chartFill)" />
-                  <path class="chart-line" d="M0 118 C40 112 60 104 95 100 S150 78 185 82 S250 52 285 44 S350 22 392 14" fill="none" stroke="url(#chartStroke)" stroke-width="2.5" stroke-linecap="round" />
+                  <path class="chart-line" data-chart-line d="M0 118 C40 112 60 104 95 100 S150 78 185 82 S250 52 285 44 S350 22 392 14" fill="none" stroke="url(#chartStroke)" stroke-width="2.5" stroke-linecap="round" />
                   <circle class="chart-point" cx="392" cy="14" r="4" fill="#5eead4" />
                 </svg>
                 <div class="chart-labels"><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span></div>
@@ -134,14 +143,34 @@
 
       <div class="container">
         <div class="logo-band" data-reveal>
-          <p class="logo-band-label">Trusted by teams at</p>
-          <ul class="logo-list">
-            <li>Northwind</li>
-            <li>Helios</li>
-            <li>Meridian</li>
-            <li>Quanta</li>
-            <li>Orbit</li>
-          </ul>
+          <div class="logo-band-head">
+            <p class="logo-band-label">Trusted by teams at</p>
+            <button class="marquee-toggle" type="button" aria-pressed="false" aria-label="Pause logo animation" data-marquee-toggle>Pause</button>
+          </div>
+          <div class="logo-viewport">
+            <div class="logo-track" data-logo-track>
+              <ul class="logo-list">
+                <li>Northwind</li>
+                <li>Helios</li>
+                <li>Meridian</li>
+                <li>Quanta</li>
+                <li>Orbit</li>
+                <li>Aster</li>
+                <li>Cobalt</li>
+                <li>Nimbus</li>
+              </ul>
+              <ul class="logo-list" aria-hidden="true">
+                <li>Northwind</li>
+                <li>Helios</li>
+                <li>Meridian</li>
+                <li>Quanta</li>
+                <li>Orbit</li>
+                <li>Aster</li>
+                <li>Cobalt</li>
+                <li>Nimbus</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -155,7 +184,7 @@
         </div>
 
         <div class="services-grid">
-          <article class="service-card" data-reveal>
+          <article class="service-card" data-reveal data-spotlight>
             <span class="service-index" aria-hidden="true">01</span>
             <span class="service-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" /></svg>
@@ -169,7 +198,7 @@
             </ul>
           </article>
 
-          <article class="service-card" data-reveal>
+          <article class="service-card" data-reveal data-spotlight>
             <span class="service-index" aria-hidden="true">02</span>
             <span class="service-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18-6-6 6-6" /><path d="m15 6 6 6-6 6" /></svg>
@@ -183,7 +212,7 @@
             </ul>
           </article>
 
-          <article class="service-card" data-reveal>
+          <article class="service-card" data-reveal data-spotlight>
             <span class="service-index" aria-hidden="true">03</span>
             <span class="service-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></svg>
@@ -197,7 +226,7 @@
             </ul>
           </article>
 
-          <article class="service-card" data-reveal>
+          <article class="service-card" data-reveal data-spotlight>
             <span class="service-index" aria-hidden="true">04</span>
             <span class="service-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
@@ -271,7 +300,7 @@
         </div>
 
         <div class="results-grid">
-          <article class="result-card" data-reveal>
+          <article class="result-card" data-reveal data-spotlight>
             <p class="result-sector">Retail · Demand forecasting</p>
             <p class="result-metric">31<span>%</span></p>
             <h3>Forecast accuracy lift</h3>
@@ -282,7 +311,7 @@
             </ul>
           </article>
 
-          <article class="result-card" data-reveal>
+          <article class="result-card" data-reveal data-spotlight>
             <p class="result-sector">Fintech · Fraud detection</p>
             <p class="result-metric">42<span>%</span></p>
             <h3>Fewer false positives</h3>
@@ -293,7 +322,7 @@
             </ul>
           </article>
 
-          <article class="result-card" data-reveal>
+          <article class="result-card" data-reveal data-spotlight>
             <p class="result-sector">Healthcare · Document AI</p>
             <p class="result-metric">2.4<span>M</span></p>
             <h3>Pages processed monthly</h3>
