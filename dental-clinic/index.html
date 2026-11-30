@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>연세김 치과의원 | 진료 일정 안내</title>
+  <meta name="description" content="연세김 치과의원의 진료 일정과 진료 시간을 안내합니다. 오늘부터 두 달간의 정상진료·오후진료·휴진 일정을 달력에서 한눈에 확인하세요.">
+  <meta name="theme-color" content="#0f766e">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="연세김 치과의원 | 진료 일정 안내">
+  <meta property="og:description" content="오늘부터 두 달간의 정상진료·오후진료·휴진 일정을 한눈에 확인하세요.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230d9488'/%3E%3Cpath d='M24 9.5c-3.4 0-5.2 1.8-8.3 1.8-4.7 0-7.9 3.7-7.9 9.2 0 7.6 3.6 10.1 5.1 17.3.8 3.8 5.2 4.1 6.1.3l2.3-9.4c.3-1.3 1.3-2.2 2.7-2.2s2.4.9 2.7 2.2l2.3 9.4c.9 3.8 5.3 3.5 6.1-.3 1.5-7.2 5.1-9.7 5.1-17.3 0-5.5-3.2-9.2-7.9-9.2-3.1 0-4.9-1.8-8.3-1.8Z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="site-header">
+    <div class="container header__inner">
+      <a class="brand" href="#top" aria-label="연세김 치과의원 홈으로">
+        <span class="brand__mark" aria-hidden="true">
+          <!-- 임시 로고: 추후 실제 로고 이미지로 교체 예정 -->
+          <svg viewBox="0 0 48 48" focusable="false">
+            <path d="M24 9.5c-3.4 0-5.2 1.8-8.3 1.8-4.7 0-7.9 3.7-7.9 9.2 0 7.6 3.6 10.1 5.1 17.3.8 3.8 5.2 4.1 6.1.3l2.3-9.4c.3-1.3 1.3-2.2 2.7-2.2s2.4.9 2.7 2.2l2.3 9.4c.9 3.8 5.3 3.5 6.1-.3 1.5-7.2 5.1-9.7 5.1-17.3 0-5.5-3.2-9.2-7.9-9.2-3.1 0-4.9-1.8-8.3-1.8Z" fill="currentColor"/>
+            <circle cx="35.5" cy="11.5" r="1.7" fill="currentColor" opacity=".75"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">연세김 치과의원</span>
+          <span class="brand__sub">YONSEI KIM DENTAL CLINIC</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a href="#schedule">진료 일정</a>
+        <a href="#hours">진료 시간</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero__inner">
+        <div class="hero__copy">
+          <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> YONSEI KIM DENTAL CLINIC</p>
+          <h1 class="hero__title" id="hero-title">연세김 치과의원</h1>
+          <p class="hero__lead">오늘부터 두 달간의 진료 일정을<br class="hero__br"> 한눈에 확인하세요.</p>
+          <p class="hero__desc">정상진료·오후진료·휴진 일정을 달력으로 보기 쉽게 안내합니다.<br class="hero__br"> 내원 전 오늘의 진료 시간을 확인해 주세요.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#schedule">진료 일정 보기</a>
+            <a class="btn btn--ghost" href="#hours">진료 시간 안내</a>
+          </div>
+        </div>
+
+        <aside class="today-card" id="today" aria-labelledby="today-title">
+          <p class="today-card__label" id="today-title">TODAY · 오늘의 진료</p>
+          <p class="today-card__date" data-today-date>오늘</p>
+          <span class="status-chip" data-today-status>확인 중</span>
+          <p class="today-card__hours" data-today-hours>&nbsp;</p>
+          <div class="today-card__next">
+            <span class="today-card__next-label">다음 휴진일</span>
+            <strong class="today-card__next-value" data-next-closed>–</strong>
+          </div>
+          <p class="today-card__note">진료 일정은 병원 사정에 따라 변경될 수 있습니다.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section schedule" id="schedule" aria-labelledby="schedule-title">
+      <div class="container">
+        <header class="section-head">
+          <div class="section-head__title">
+            <p class="eyebrow">SCHEDULE</p>
+            <h2 id="schedule-title">진료 일정</h2>
+          </div>
+          <p class="range" data-range aria-live="polite">오늘부터 두 달간의 진료 일정</p>
+        </header>
+
+        <div class="schedule-bar">
+          <ul class="legend" aria-label="진료 유형별 일수">
+            <li class="legend__item legend__item--normal">
+              <span class="legend__dot" aria-hidden="true"></span>
+              <span class="legend__label">정상진료</span>
+              <span class="legend__days"><strong class="legend__count" data-count="normal">–</strong>일</span>
+            </li>
+            <li class="legend__item legend__item--afternoon">
+              <span class="legend__dot" aria-hidden="true"></span>
+              <span class="legend__label">오후진료</span>
+              <span class="legend__days"><strong class="legend__count" data-count="afternoon">–</strong>일</span>
+            </li>
+            <li class="legend__item legend__item--closed">
+              <span class="legend__dot" aria-hidden="true"></span>
+              <span class="legend__label">휴진</span>
+              <span class="legend__days"><strong class="legend__count" data-count="closed">–</strong>일</span>
+            </li>
+          </ul>
+          <p class="schedule-bar__hint">총 <strong data-count="total">–</strong>일 · 오늘 포함</p>
+        </div>
+
+        <div class="months" data-months></div>
+        <noscript>
+          <p class="schedule__noscript">진료 일정을 확인하시려면 브라우저에서 JavaScript를 켜 주세요.</p>
+        </noscript>
+
+        <p class="schedule__note">
+          <span class="schedule__note-icon" aria-hidden="true">i</span>
+          토요일·일요일·공휴일은 휴진입니다. 회색 날짜는 오늘부터 두 달간의 기간 밖이며,
+          진료 일정은 병원 사정에 따라 변경될 수 있습니다.
+        </p>
+      </div>
+    </section>
+
+    <section class="section hours" id="hours" aria-labelledby="hours-title">
+      <div class="container">
+        <header class="section-head section-head--center">
+          <div class="section-head__title">
+            <p class="eyebrow">CLINIC HOURS</p>
+            <h2 id="hours-title">진료 시간 안내</h2>
+          </div>
+          <p class="section-head__desc">요일별 진료 시간입니다. 내원 전 일정을 확인해 주세요.</p>
+        </header>
+
+        <div class="hours__grid">
+          <article class="hours-card hours-card--normal">
+            <div class="hours-card__head">
+              <span class="hours-card__dot" aria-hidden="true"></span>
+              <h3>정상진료</h3>
+            </div>
+            <p class="hours-card__time">09:00 – 18:00</p>
+            <p class="hours-card__days">월요일 · 화요일 · 목요일 · 금요일</p>
+            <p class="hours-card__desc">전일 정상 진료합니다.</p>
+          </article>
+
+          <article class="hours-card hours-card--afternoon">
+            <div class="hours-card__head">
+              <span class="hours-card__dot" aria-hidden="true"></span>
+              <h3>오후진료</h3>
+            </div>
+            <p class="hours-card__time">13:30 – 18:00</p>
+            <p class="hours-card__days">수요일</p>
+            <p class="hours-card__desc">오전은 휴진하고 오후에 진료합니다.</p>
+          </article>
+
+          <article class="hours-card hours-card--closed">
+            <div class="hours-card__head">
+              <span class="hours-card__dot" aria-hidden="true"></span>
+              <h3>휴진</h3>
+            </div>
+            <p class="hours-card__time">휴진</p>
+            <p class="hours-card__days">토요일 · 일요일 · 공휴일</p>
+            <p class="hours-card__desc">정기 휴진일입니다.</p>
+          </article>
+        </div>
+
+        <p class="hours__note">진료 시간은 병원 사정에 따라 변경될 수 있습니다.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <span class="footer__mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false">
+            <path d="M24 9.5c-3.4 0-5.2 1.8-8.3 1.8-4.7 0-7.9 3.7-7.9 9.2 0 7.6 3.6 10.1 5.1 17.3.8 3.8 5.2 4.1 6.1.3l2.3-9.4c.3-1.3 1.3-2.2 2.7-2.2s2.4.9 2.7 2.2l2.3 9.4c.9 3.8 5.3 3.5 6.1-.3 1.5-7.2 5.1-9.7 5.1-17.3 0-5.5-3.2-9.2-7.9-9.2-3.1 0-4.9-1.8-8.3-1.8Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="footer__brand-text">
+          <strong>연세김 치과의원</strong>
+          <small>YONSEI KIM DENTAL CLINIC</small>
+        </span>
+      </div>
+
+      <nav class="footer__nav" aria-label="바닥글 메뉴">
+        <a href="#schedule">진료 일정</a>
+        <a href="#hours">진료 시간</a>
+        <a href="#top">맨 위로</a>
+      </nav>
+
+      <p class="footer__note">주소와 연락처 정보는 추후 업데이트될 예정입니다.</p>
+      <p class="footer__copy">© <span data-year>2026</span> 연세김 치과의원. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>
