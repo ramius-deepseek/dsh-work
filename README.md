@@ -1,5 +1,7 @@
 # 나의 첫 번째 Superagent 프로젝트
 
+Hello from Superagent!
+
 ## TODO CLI
 
 파일 저장 기능이 있는 파이썬 명령줄 TODO 앱입니다. 표준 라이브러리만 사용합니다.
