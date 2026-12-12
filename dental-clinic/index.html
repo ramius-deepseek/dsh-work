@@ -613,7 +613,7 @@
           <div class="schedule-editor__head">
             <div>
               <h3>일정 편집 <span>관리자 미리보기</span></h3>
-              <p>상태를 선택한 뒤 날짜를 클릭하세요. 지난 날짜는 수정할 수 없습니다. 변경 내용은 이 브라우저에 저장됩니다.</p>
+              <p>상태를 선택한 뒤 날짜를 클릭하세요. 지난 날짜는 수정할 수 없습니다. 관리자 토큰이 있으면 서버에, 없으면 이 브라우저에 저장됩니다.</p>
             </div>
             <button class="btn btn--ghost btn--sm" type="button" data-schedule-reset>기본 일정으로 초기화</button>
           </div>
@@ -622,6 +622,13 @@
             <button type="button" data-apply-status="morning" aria-pressed="false">오전진료 <small>09:00–13:00</small></button>
             <button type="button" data-apply-status="afternoon" aria-pressed="false">오후진료 <small>13:30–18:00</small></button>
             <button type="button" data-apply-status="closed" aria-pressed="false">휴진</button>
+          </div>
+          <div class="schedule-editor__server">
+            <div class="schedule-editor__token">
+              <label for="schedule-admin-token">관리자 토큰</label>
+              <input id="schedule-admin-token" data-schedule-token type="password" autocomplete="off" placeholder="서버 저장용 관리자 토큰">
+            </div>
+            <p class="schedule-editor__storage" data-schedule-storage aria-live="polite">저장 위치 확인 중</p>
           </div>
           <p class="schedule-editor__message" role="status" aria-live="polite" data-schedule-message></p>
           <a class="schedule-editor__exit" href="./#schedule">편집 종료 · 미리보기</a>

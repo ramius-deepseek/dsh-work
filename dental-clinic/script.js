@@ -650,7 +650,22 @@ var DENTAL_HOLIDAYS = {
   var statusButtons = Array.prototype.slice.call(
     document.querySelectorAll("[data-apply-status]")
   );
+  var tokenInput = document.querySelector("[data-schedule-token]");
+  var storageEl = document.querySelector("[data-schedule-storage]");
   var selectedStatus = "normal";
+  var SERVER_ENDPOINT = "api/schedule";
+  var SESSION_TOKEN_KEY = "dentalScheduleAdminToken";
+  var serverState = "unknown";
+  var serverToken = "";
+  var serverSaveTimer = null;
+
+  try {
+    serverToken = window.sessionStorage.getItem(SESSION_TOKEN_KEY) || "";
+  } catch (error) {
+    serverToken = "";
+  }
+
+  if (tokenInput && serverToken) tokenInput.value = serverToken;
 
   var CONFIG = {
     rangeDays: 28,
@@ -788,17 +803,22 @@ var DENTAL_HOLIDAYS = {
   var rangeEnd = addDays(gridStart, CONFIG.rangeDays - 1);
   var overrides = loadOverrides();
 
+  function normalizeOverrides(input) {
+    if (!input || typeof input !== "object" || Array.isArray(input)) return {};
+    var clean = {};
+    Object.keys(input).forEach(function (key) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(key) && isStatus(input[key])) {
+        clean[key] = input[key];
+      }
+    });
+    return clean;
+  }
+
   function loadOverrides() {
     try {
       var raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return {};
-      var parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== "object") return {};
-      var clean = {};
-      Object.keys(parsed).forEach(function (key) {
-        if (isStatus(parsed[key])) clean[key] = parsed[key];
-      });
-      return clean;
+      return normalizeOverrides(JSON.parse(raw));
     } catch (error) {
       return {};
     }
@@ -814,6 +834,153 @@ var DENTAL_HOLIDAYS = {
     } catch (error) {
       /* localStorage를 사용할 수 없는 환경에서는 현재 화면에만 적용됩니다. */
     }
+  }
+
+  function setStorageStatus(text, type) {
+    if (!storageEl) return;
+    storageEl.textContent = text;
+    storageEl.classList.remove("is-success", "is-error");
+    if (type === "success") storageEl.classList.add("is-success");
+    if (type === "error") storageEl.classList.add("is-error");
+  }
+
+  function updateStorageStatus() {
+    if (!adminMode || !storageEl) return;
+
+    if (serverState === "ready") {
+      if (serverToken) {
+        setStorageStatus("서버 저장 준비됨 · 날짜를 바꾸면 서버에 저장됩니다.", "success");
+      } else {
+        setStorageStatus("서버 연결됨 · 관리자 토큰을 입력하면 서버에 저장됩니다.");
+      }
+      return;
+    }
+
+    if (serverState === "unconfigured") {
+      setStorageStatus("서버 저장소 미설정 · 이 브라우저에만 저장됩니다.", "error");
+      return;
+    }
+
+    if (serverState === "offline") {
+      setStorageStatus("로컬 미리보기 · 이 브라우저에만 저장됩니다.");
+      return;
+    }
+
+    setStorageStatus("저장 위치 확인 중...");
+  }
+
+  function loadServerOverrides() {
+    if (typeof window.fetch !== "function") {
+      serverState = "offline";
+      updateStorageStatus();
+      return;
+    }
+
+    window
+      .fetch(SERVER_ENDPOINT, {
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      })
+      .then(function (response) {
+        if (response.status === 503) {
+          serverState = "unconfigured";
+          updateStorageStatus();
+          return null;
+        }
+        if (!response.ok) {
+          serverState = "offline";
+          updateStorageStatus();
+          return null;
+        }
+        return response.json();
+      })
+      .then(function (data) {
+        if (!data) return;
+        overrides = normalizeOverrides(data.overrides);
+        saveOverrides();
+        render();
+        serverState = "ready";
+        updateStorageStatus();
+      })
+      .catch(function () {
+        serverState = "offline";
+        updateStorageStatus();
+      });
+  }
+
+  function sendServerSave() {
+    if (!serverToken) return;
+
+    setStorageStatus("서버에 저장 중...");
+
+    window
+      .fetch(SERVER_ENDPOINT, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-token": serverToken
+        },
+        body: JSON.stringify({ overrides: overrides })
+      })
+      .then(function (response) {
+        if (response.status === 401) {
+          setStorageStatus("관리자 토큰이 올바르지 않습니다. 이 브라우저에만 저장되었습니다.", "error");
+          return null;
+        }
+
+        if (response.status === 503) {
+          return response
+            .json()
+            .catch(function () {
+              return {};
+            })
+            .then(function (data) {
+              if (data && data.error === "admin_token_not_configured") {
+                setStorageStatus("서버 ADMIN_TOKEN이 설정되지 않았습니다. 이 브라우저에만 저장되었습니다.", "error");
+              } else {
+                serverState = "unconfigured";
+                setStorageStatus("서버 저장소가 설정되지 않았습니다. 이 브라우저에만 저장되었습니다.", "error");
+              }
+              return null;
+            });
+        }
+
+        if (!response.ok) {
+          setStorageStatus("서버 저장에 실패했습니다. 이 브라우저에만 저장되었습니다.", "error");
+          return null;
+        }
+
+        return response.json().then(function () {
+          serverState = "ready";
+          var now = new Date();
+          var hh = String(now.getHours()).padStart(2, "0");
+          var mm = String(now.getMinutes()).padStart(2, "0");
+          setStorageStatus("서버에 저장되었습니다. (" + hh + ":" + mm + ")", "success");
+        });
+      })
+      .catch(function () {
+        setStorageStatus("서버에 연결할 수 없습니다. 이 브라우저에만 저장되었습니다.", "error");
+      });
+  }
+
+  function persistOverrides() {
+    saveOverrides();
+
+    if (serverState !== "ready" || !serverToken) {
+      if (adminMode && storageEl) {
+        if (serverState === "ready" && !serverToken) {
+          setStorageStatus("이 브라우저에만 저장되었습니다. 서버 저장은 관리자 토큰이 필요합니다.");
+        } else if (serverState === "unconfigured") {
+          setStorageStatus("서버 저장소 미설정 · 이 브라우저에만 저장되었습니다.", "error");
+        } else if (serverState === "offline") {
+          setStorageStatus("로컬 미리보기 · 이 브라우저에만 저장되었습니다.");
+        }
+      }
+      return;
+    }
+
+    window.clearTimeout(serverSaveTimer);
+    serverSaveTimer = window.setTimeout(sendServerSave, 350);
   }
 
   function getDays() {
@@ -1002,6 +1169,23 @@ var DENTAL_HOLIDAYS = {
   if (adminMode && editor) {
     editor.hidden = false;
     updateStatusButtons();
+    updateStorageStatus();
+
+    if (tokenInput) {
+      tokenInput.addEventListener("input", function () {
+        serverToken = tokenInput.value.trim();
+        try {
+          if (serverToken) {
+            window.sessionStorage.setItem(SESSION_TOKEN_KEY, serverToken);
+          } else {
+            window.sessionStorage.removeItem(SESSION_TOKEN_KEY);
+          }
+        } catch (error) {
+          /* sessionStorage를 사용할 수 없는 환경에서는 현재 화면에만 적용됩니다. */
+        }
+        updateStorageStatus();
+      });
+    }
 
     statusButtons.forEach(function (button) {
       button.addEventListener("click", function () {
@@ -1028,20 +1212,21 @@ var DENTAL_HOLIDAYS = {
         overrides[key] = selectedStatus;
       }
 
-      saveOverrides();
       render();
+      persistOverrides();
       announce(shortDate(date) + " · " + CONFIG.labels[selectedStatus] + "로 변경했습니다.");
     });
 
     if (resetButton) {
       resetButton.addEventListener("click", function () {
         overrides = {};
-        saveOverrides();
         render();
+        persistOverrides();
         announce("기본 일정으로 초기화했습니다.");
       });
     }
   }
 
   render();
+  loadServerOverrides();
 })();
