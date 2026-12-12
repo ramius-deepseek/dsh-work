@@ -964,9 +964,10 @@ body.menu-open .to-top {
 
 .doctors__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 860px);
+  justify-content: center;
   gap: 28px;
-  max-width: 1000px;
+  max-width: 860px;
   margin: 52px auto 0;
 }
 
@@ -983,6 +984,45 @@ body.menu-open .to-top {
   transform: translateY(-4px);
   border-color: var(--mint-200);
   box-shadow: var(--shadow);
+}
+
+.doctor-card--single {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+}
+
+.doctor-card--single .doctor-card__visual {
+  height: 100%;
+  min-height: 320px;
+}
+
+.doctor-card--single .doctor-card__monogram {
+  width: 120px;
+  height: 120px;
+  font-size: 3rem;
+}
+
+.doctor-card--single .doctor-card__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (max-width: 820px) {
+  .doctor-card--single {
+    display: block;
+  }
+
+  .doctor-card--single .doctor-card__visual {
+    height: 168px;
+    min-height: 0;
+  }
+
+  .doctor-card--single .doctor-card__monogram {
+    width: 96px;
+    height: 96px;
+    font-size: 2.5rem;
+  }
 }
 
 .doctor-card__visual {
@@ -1893,9 +1933,12 @@ body.menu-open .to-top {
 }
 
 /* ---------------------------------------------------------
-   진료 일정
+   진료 일정 — 오늘부터 4주
    --------------------------------------------------------- */
 .schedule {
+  --cal-morning-bg: #fff7e6;
+  --cal-morning-line: #f0ddb8;
+  --cal-morning-ink: #7a4a00;
   --cal-afternoon-bg: #eef4fb;
   --cal-afternoon-line: rgba(23, 58, 103, 0.14);
   --cal-afternoon-ink: #173a67;
@@ -1938,6 +1981,10 @@ body.menu-open .to-top {
   height: 8px;
   border-radius: 50%;
   background: var(--mint-500);
+}
+
+.schedule-legend__item--morning .schedule-legend__dot {
+  background: #d97706;
 }
 
 .schedule-legend__item--afternoon .schedule-legend__dot {
@@ -1983,6 +2030,12 @@ body.menu-open .to-top {
   color: #5b6b7d;
 }
 
+.schedule__total strong {
+  font-family: var(--font-latin);
+  font-weight: 800;
+  color: var(--navy-800);
+}
+
 .schedule__next {
   margin-top: 2px;
   font-size: 0.76rem;
@@ -1994,190 +2047,263 @@ body.menu-open .to-top {
   color: var(--navy-800);
 }
 
-.schedule__total strong {
-  font-family: var(--font-latin);
-  font-weight: 800;
-  color: var(--navy-800);
-}
-
-.schedule__months {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 18px;
-}
-
-.schedule-month {
-  padding: 18px;
+/* 일정 편집 (관리자 ?admin=1) */
+.schedule-editor {
+  margin-bottom: 22px;
+  padding: 22px 24px;
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: 20px;
   background: var(--white);
   box-shadow: var(--shadow-sm);
 }
 
-.schedule-month__head {
+.schedule-editor__head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
-  padding: 2px 4px 12px;
+  gap: 18px;
+  margin-bottom: 18px;
 }
 
-.schedule-month__title {
-  font-size: 1.05rem;
+.schedule-editor__head h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.04rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--navy-900);
 }
 
-.schedule-month__tag {
-  padding: 3px 10px;
+.schedule-editor__head h3 span {
+  padding: 3px 8px;
   border: 1px solid var(--mint-100);
   border-radius: 999px;
   background: var(--mint-50);
   color: var(--mint-700);
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 700;
-  white-space: nowrap;
 }
 
-.schedule-calendar {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 4px;
-  table-layout: fixed;
-}
-
-.schedule-calendar caption {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.schedule-calendar th {
-  padding: 2px 0 6px;
+.schedule-editor__head p {
+  margin-top: 5px;
+  font-size: 0.8rem;
+  line-height: 1.6;
   color: #5b6b7d;
-  font-size: 0.72rem;
-  font-weight: 700;
 }
 
-.schedule-calendar th:first-child {
-  color: #b65b5b;
+.schedule-editor__head .btn {
+  flex: none;
 }
 
-.schedule-calendar th:last-child {
-  color: var(--navy-700);
+.schedule-editor__statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.schedule-calendar td {
+.schedule-editor__statuses button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.schedule-editor__statuses button::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mint-500);
+}
+
+.schedule-editor__statuses button[data-apply-status="morning"]::before {
+  background: #d97706;
+}
+
+.schedule-editor__statuses button[data-apply-status="afternoon"]::before {
+  background: var(--navy-700);
+}
+
+.schedule-editor__statuses button[data-apply-status="closed"]::before {
+  background: #93a3a8;
+}
+
+.schedule-editor__statuses button small {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: #5b6b7d;
+}
+
+.schedule-editor__statuses button[aria-pressed="true"] {
+  border-color: var(--mint-500);
+  background: var(--mint-50);
+  color: var(--mint-700);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.12);
+}
+
+.schedule-editor__statuses button[aria-pressed="true"] small {
+  color: var(--mint-700);
+}
+
+.schedule-editor__message {
+  min-height: 1.4em;
+  margin-top: 12px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--mint-700);
+}
+
+.schedule-editor__exit {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.76rem;
+  color: #5b6b7d;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.schedule-editor__exit:hover {
+  color: var(--navy-900);
+}
+
+/* 4주 일정 그리드 */
+.schedule-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
   padding: 0;
-  vertical-align: top;
+  list-style: none;
 }
 
-.schedule-cell {
-  height: 76px;
+.schedule-day {
+  min-width: 0;
 }
 
-.schedule-cell__inner {
+.schedule-day__inner {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  height: 100%;
-  padding: 7px 2px 8px;
-  border-radius: 10px;
+  width: 100%;
+  min-height: 104px;
+  padding: 12px 4px 10px;
+  border: 1px solid #e6edf2;
+  border-radius: 14px;
   background: #f8fbfc;
+  font: inherit;
+  color: inherit;
+  text-align: center;
 }
 
-.schedule-cell--normal .schedule-cell__inner {
+.schedule-day--normal .schedule-day__inner {
+  border-color: rgba(20, 184, 166, 0.16);
   background: var(--mint-50);
-  box-shadow: inset 0 0 0 1px rgba(20, 184, 166, 0.14);
 }
 
-.schedule-cell--afternoon .schedule-cell__inner {
+.schedule-day--morning .schedule-day__inner {
+  border-color: var(--cal-morning-line);
+  background: var(--cal-morning-bg);
+}
+
+.schedule-day--afternoon .schedule-day__inner {
+  border-color: #dce7f2;
   background: var(--cal-afternoon-bg);
-  box-shadow: inset 0 0 0 1px var(--cal-afternoon-line);
 }
 
-.schedule-cell--closed .schedule-cell__inner {
+.schedule-day--closed .schedule-day__inner {
+  border-color: #e4ebf1;
   background: repeating-linear-gradient(135deg, var(--cal-closed-bg) 0 8px, #f8fafb 8px 16px);
-  box-shadow: inset 0 0 0 1px #e4ebf1;
 }
 
-.schedule-cell--outside .schedule-cell__inner,
-.schedule-cell--empty .schedule-cell__inner {
-  background: transparent;
-  box-shadow: none;
-}
-
-.schedule-date {
-  display: inline-grid;
-  place-items: center;
-  min-width: 23px;
-  height: 23px;
-  padding: 0 4px;
-  border-radius: 999px;
-  color: var(--text);
-  font-family: var(--font-latin);
-  font-size: 0.8rem;
+.schedule-day__weekday {
+  font-size: 0.68rem;
   font-weight: 700;
+  line-height: 1.2;
+  color: #5b6b7d;
+}
+
+.schedule-day__date {
+  margin-top: 5px;
+  font-family: var(--font-latin);
+  font-size: 1rem;
+  font-weight: 800;
   line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--navy-900);
 }
 
-.schedule-cell--normal .schedule-date {
-  color: var(--mint-700);
-}
-
-.schedule-cell--afternoon .schedule-date {
-  color: var(--cal-afternoon-ink);
-}
-
-.schedule-cell--closed .schedule-date {
-  color: var(--cal-closed-ink);
-}
-
-.schedule-cell--outside .schedule-date {
-  color: #66788c;
-  font-weight: 600;
-}
-
-.schedule-cell.is-today .schedule-date {
-  background: var(--navy-900);
-  color: var(--white);
-}
-
-.schedule-cell.is-today .schedule-cell__inner {
-  box-shadow: inset 0 0 0 2px var(--mint-500);
-}
-
-.schedule-status {
-  padding: 0 1px;
-  font-size: 0.61rem;
+.schedule-day__status {
+  margin-top: 7px;
+  font-size: 0.62rem;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.04em;
   white-space: nowrap;
 }
 
-.schedule-cell--normal .schedule-status {
+.schedule-day--normal .schedule-day__date,
+.schedule-day--normal .schedule-day__status {
   color: var(--mint-700);
 }
 
-.schedule-cell--afternoon .schedule-status {
+.schedule-day--morning .schedule-day__date,
+.schedule-day--morning .schedule-day__status {
+  color: var(--cal-morning-ink);
+}
+
+.schedule-day--afternoon .schedule-day__date,
+.schedule-day--afternoon .schedule-day__status {
   color: var(--cal-afternoon-ink);
 }
 
-.schedule-cell--closed .schedule-status {
+.schedule-day--closed .schedule-day__date,
+.schedule-day--closed .schedule-day__status {
   color: var(--cal-closed-ink);
 }
 
-.schedule-status__short {
+.schedule-day.is-today .schedule-day__inner {
+  box-shadow: inset 0 0 0 2px var(--mint-500);
+}
+
+.schedule-day.is-today .schedule-day__date {
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--navy-900);
+  color: var(--white);
+}
+
+.schedule-day__status-short {
   display: none;
+}
+
+button.schedule-day__inner {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+button.schedule-day__inner:hover {
+  transform: translateY(-2px);
+  border-color: var(--mint-400);
+  box-shadow: var(--shadow-sm);
+}
+
+button.schedule-day__inner:focus-visible {
+  outline: 3px solid var(--mint-500);
+  outline-offset: 2px;
 }
 
 .schedule__noscript {
@@ -3307,26 +3433,6 @@ body.menu-open .to-top {
 }
 
 /* 진료 일정 반응형 */
-@media (min-width: 760px) {
-  .schedule__months {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 760px) and (max-width: 1159px) {
-  .schedule__months > .schedule-month:last-child:nth-child(odd) {
-    width: calc(50% - 9px);
-    grid-column: 1 / -1;
-    justify-self: center;
-  }
-}
-
-@media (min-width: 1160px) {
-  .schedule__months {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 768px) {
   .schedule__toolbar {
     align-items: flex-start;
@@ -3337,12 +3443,34 @@ body.menu-open .to-top {
     text-align: left;
   }
 
-  .schedule-month {
-    padding: 16px;
+  .schedule-editor {
+    padding: 18px;
   }
 
-  .schedule-cell {
-    height: 72px;
+  .schedule-editor__head {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .schedule-days {
+    gap: 6px;
+  }
+
+  .schedule-day__inner {
+    min-height: 92px;
+    padding: 10px 3px 8px;
+  }
+
+  .schedule-day__weekday {
+    font-size: 0.64rem;
+  }
+
+  .schedule-day__date {
+    font-size: 0.92rem;
+  }
+
+  .schedule-day__status {
+    font-size: 0.6rem;
   }
 }
 
@@ -3352,34 +3480,89 @@ body.menu-open .to-top {
     font-size: 0.76rem;
   }
 
-  .schedule-month {
-    padding: 12px;
+  .schedule-editor {
+    padding: 16px;
   }
 
-  .schedule-calendar {
-    border-spacing: 3px;
+  .schedule-editor__statuses button {
+    flex: 1 1 calc(50% - 8px);
+    justify-content: center;
   }
 
-  .schedule-cell {
-    height: 64px;
+  .schedule-editor__statuses button small {
+    display: none;
   }
 
-  .schedule-status {
-    font-size: 0.57rem;
+  .schedule-days {
+    gap: 4px;
+  }
+
+  .schedule-day__inner {
+    min-height: 78px;
+    padding: 8px 2px 7px;
+    border-radius: 11px;
+  }
+
+  .schedule-day__weekday {
+    font-size: 0.6rem;
+  }
+
+  .schedule-day__date {
+    margin-top: 3px;
+    font-size: 0.82rem;
+  }
+
+  .schedule-day__status {
+    margin-top: 5px;
+    font-size: 0.54rem;
+  }
+
+  .schedule-day__status-full {
+    display: none;
+  }
+
+  .schedule-day__status-short {
+    display: inline;
+  }
+
+  .schedule__note {
+    font-size: 0.78rem;
   }
 }
 
 @media (max-width: 360px) {
-  .schedule-cell {
-    height: 58px;
+  .schedule-days {
+    gap: 3px;
   }
 
-  .schedule-status__full {
-    display: none;
+  .schedule-day__date {
+    font-size: 0.72rem;
   }
 
-  .schedule-status__short {
-    display: inline;
+  .schedule-day.is-today .schedule-day__date {
+    padding: 2px 3px;
+  }
+
+  .schedule-day__inner {
+    min-height: 70px;
+    padding: 7px 2px 6px;
+  }
+
+  .schedule-day__weekday {
+    font-size: 0.56rem;
+  }
+
+  .schedule-day__date {
+    font-size: 0.76rem;
+  }
+
+  .schedule-day__status {
+    font-size: 0.5rem;
+  }
+
+  .schedule-legend__item {
+    font-size: 0.7rem;
+    padding: 6px 9px;
   }
 }
 

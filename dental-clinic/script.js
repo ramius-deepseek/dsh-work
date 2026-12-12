@@ -619,22 +619,35 @@ var DENTAL_HOLIDAYS = {
 })();
 
 /* =========================================================
-   진료 일정 달력 — 홈페이지 내 통합
-   오늘부터 두 달간의 정상진료·오후진료·휴진 일정을 렌더링합니다.
-
-   운영 규칙을 바꾸려면 아래 CONFIG와 DENTAL_HOLIDAYS를 수정하세요.
-   - rangeMonths: 오늘부터 표시할 기간(개월)
-   - weekly: 요일별 진료 유형 (0=일요일 … 6=토요일)
-   - holidays: DENTAL_HOLIDAYS (YYYY-MM-DD)
+   진료 일정 — 오늘부터 4주 + 일정 편집
+   - 운영 규칙: CONFIG.weekly / DENTAL_HOLIDAYS
+   - 관리자 일정 편집: ?admin=1 로 접속하면 편집 패널 표시
+   - 편집 내용은 이 브라우저의 localStorage에만 저장되는 미리보기입니다.
    ========================================================= */
-(function initScheduleCalendar() {
+(function initSchedule() {
   "use strict";
 
-  var host = document.querySelector("[data-schedule-months]");
+  var host = document.querySelector("[data-schedule-days]");
   if (!host) return;
 
+  var STORAGE_KEY = "dentalScheduleOverridesV1";
+  var adminMode = false;
+  try {
+    adminMode = new URLSearchParams(window.location.search).get("admin") === "1";
+  } catch (error) {
+    adminMode = false;
+  }
+
+  var editor = document.querySelector("[data-schedule-editor]");
+  var messageEl = document.querySelector("[data-schedule-message]");
+  var resetButton = document.querySelector("[data-schedule-reset]");
+  var statusButtons = Array.prototype.slice.call(
+    document.querySelectorAll("[data-apply-status]")
+  );
+  var selectedStatus = "normal";
+
   var CONFIG = {
-    rangeMonths: 2,
+    rangeDays: 28,
 
     weekly: {
       0: "closed",
@@ -648,14 +661,29 @@ var DENTAL_HOLIDAYS = {
 
     labels: {
       normal: "정상진료",
+      morning: "오전진료",
       afternoon: "오후진료",
       closed: "휴진"
     },
 
     shortLabels: {
       normal: "정상",
+      morning: "오전",
       afternoon: "오후",
       closed: "휴진"
+    },
+
+    hours: {
+      normal: "09:00 – 18:00",
+      morning: "09:00 – 13:00",
+      afternoon: "13:30 – 18:00",
+      closed: "휴진"
+    },
+
+    statusTimes: {
+      normal: { open: "09:00", close: "18:00" },
+      morning: { open: "09:00", close: "13:00" },
+      afternoon: { open: "13:30", close: "18:00" }
     },
 
     weekdays: ["일", "월", "화", "수", "목", "금", "토"],
@@ -674,21 +702,10 @@ var DENTAL_HOLIDAYS = {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate());
   }
 
-  function startOfMonth(date) {
-    return new Date(date.getFullYear(), date.getMonth(), 1);
-  }
-
   function addDays(date, amount) {
     var next = new Date(date);
     next.setDate(next.getDate() + amount);
     return next;
-  }
-
-  function addMonthsClamped(date, months) {
-    var target = new Date(date.getFullYear(), date.getMonth() + months, 1);
-    var lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
-    target.setDate(Math.min(date.getDate(), lastDay));
-    return target;
   }
 
   function sameDay(a, b) {
@@ -699,16 +716,26 @@ var DENTAL_HOLIDAYS = {
     );
   }
 
+  function minutesOf(timeText) {
+    var parts = timeText.split(":");
+    return Number(parts[0]) * 60 + Number(parts[1]);
+  }
+
   function holidayOf(date) {
     return DENTAL_HOLIDAYS[dateKey(date)] || "";
   }
 
-  function statusOf(date) {
+  function defaultStatus(date) {
     return holidayOf(date) ? "closed" : CONFIG.weekly[date.getDay()];
   }
 
-  function monthLabel(date) {
-    return date.getFullYear() + "년 " + (date.getMonth() + 1) + "월";
+  function isStatus(value) {
+    return Object.prototype.hasOwnProperty.call(CONFIG.labels, value);
+  }
+
+  function statusOf(date) {
+    var override = overrides[dateKey(date)];
+    return isStatus(override) ? override : defaultStatus(date);
   }
 
   function fullDate(date) {
@@ -751,186 +778,254 @@ var DENTAL_HOLIDAYS = {
   }
 
   var today = startOfDay(new Date());
-  var rangeStart = today;
-  var rangeEnd = addMonthsClamped(today, CONFIG.rangeMonths);
-  var counts = { normal: 0, afternoon: 0, closed: 0, total: 0 };
-  var nextClosed = null;
+  var rangeEnd = addDays(today, CONFIG.rangeDays - 1);
+  var overrides = loadOverrides();
 
-  for (var cursor = new Date(rangeStart); cursor <= rangeEnd; cursor = addDays(cursor, 1)) {
-    var cursorStatus = statusOf(cursor);
-    counts[cursorStatus] += 1;
-    counts.total += 1;
-    if (!nextClosed && cursor > today && cursorStatus === "closed") {
-      nextClosed = new Date(cursor);
+  function loadOverrides() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return {};
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return {};
+      var clean = {};
+      Object.keys(parsed).forEach(function (key) {
+        if (isStatus(parsed[key])) clean[key] = parsed[key];
+      });
+      return clean;
+    } catch (error) {
+      return {};
     }
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll("[data-schedule-count]"), function (el) {
-    var key = el.getAttribute("data-schedule-count");
-    if (Object.prototype.hasOwnProperty.call(counts, key)) {
-      el.textContent = counts[key].toLocaleString("ko-KR");
+  function saveOverrides() {
+    try {
+      if (Object.keys(overrides).length) {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(overrides));
+      } else {
+        window.localStorage.removeItem(STORAGE_KEY);
+      }
+    } catch (error) {
+      /* localStorage를 사용할 수 없는 환경에서는 현재 화면에만 적용됩니다. */
     }
-  });
-
-  var rangeEl = document.querySelector("[data-schedule-range]");
-  if (rangeEl) rangeEl.textContent = formatRange(rangeStart, rangeEnd);
-
-  var nextEl = document.querySelector("[data-schedule-next]");
-  if (nextEl) {
-    nextEl.textContent = nextClosed
-      ? shortDate(nextClosed) + (holidayOf(nextClosed) ? " · " + holidayOf(nextClosed) : "")
-      : "기간 내 휴진 없음";
   }
 
-  function emptyCell() {
-    var td = document.createElement("td");
-    td.className = "schedule-cell schedule-cell--empty";
-    td.setAttribute("aria-hidden", "true");
-
-    var inner = document.createElement("div");
-    inner.className = "schedule-cell__inner";
-    td.appendChild(inner);
-
-    return td;
+  function getDays() {
+    var days = [];
+    for (var i = 0; i < CONFIG.rangeDays; i += 1) {
+      days.push(addDays(today, i));
+    }
+    return days;
   }
 
-  function buildDayCell(date) {
-    var td = document.createElement("td");
-    td.className = "schedule-cell";
-
-    var inner = document.createElement("div");
-    inner.className = "schedule-cell__inner";
-
-    var dateEl = document.createElement("span");
-    dateEl.className = "schedule-date";
-    dateEl.textContent = String(date.getDate());
-    inner.appendChild(dateEl);
-
-    var inRange = date >= rangeStart && date <= rangeEnd;
-
-    if (!inRange) {
-      td.classList.add("schedule-cell--outside");
-      td.setAttribute("aria-hidden", "true");
-      td.appendChild(inner);
-      return td;
+  function nextClosed() {
+    for (var i = 1; i < CONFIG.rangeDays; i += 1) {
+      var date = addDays(today, i);
+      if (statusOf(date) === "closed") return date;
     }
-
-    var status = statusOf(date);
-    td.classList.add("schedule-cell--" + status);
-    td.setAttribute("data-status", status);
-
-    var statusEl = document.createElement("span");
-    statusEl.className = "schedule-status";
-
-    var statusFull = document.createElement("span");
-    statusFull.className = "schedule-status__full";
-    statusFull.textContent = CONFIG.labels[status];
-
-    var statusShort = document.createElement("span");
-    statusShort.className = "schedule-status__short";
-    statusShort.textContent = CONFIG.shortLabels[status];
-
-    statusEl.appendChild(statusFull);
-    statusEl.appendChild(statusShort);
-    inner.appendChild(statusEl);
-
-    var label = fullDate(date) + ", " + CONFIG.labels[status];
-    if (holidayOf(date)) label += " (" + holidayOf(date) + ")";
-    if (sameDay(date, today)) {
-      td.classList.add("is-today");
-      td.setAttribute("aria-current", "date");
-      label = "오늘, " + label;
-    }
-    td.setAttribute("aria-label", label);
-    td.title = label;
-
-    td.appendChild(inner);
-    return td;
+    return null;
   }
 
-  function buildMonth(monthStart) {
-    var article = document.createElement("article");
-    article.className = "schedule-month";
+  function updateSummary() {
+    var days = getDays();
+    var counts = { normal: 0, morning: 0, afternoon: 0, closed: 0, total: days.length };
 
-    var head = document.createElement("div");
-    head.className = "schedule-month__head";
-
-    var title = document.createElement("h3");
-    title.className = "schedule-month__title";
-    title.textContent = monthLabel(monthStart);
-    head.appendChild(title);
-
-    if (
-      monthStart.getFullYear() === today.getFullYear() &&
-      monthStart.getMonth() === today.getMonth()
-    ) {
-      var tag = document.createElement("span");
-      tag.className = "schedule-month__tag";
-      tag.textContent = "이번 달";
-      head.appendChild(tag);
-    }
-
-    article.appendChild(head);
-
-    var table = document.createElement("table");
-    table.className = "schedule-calendar";
-
-    var caption = document.createElement("caption");
-    caption.textContent = monthLabel(monthStart) + " 진료 일정";
-    table.appendChild(caption);
-
-    var thead = document.createElement("thead");
-    var headRow = document.createElement("tr");
-    CONFIG.weekdays.forEach(function (name) {
-      var th = document.createElement("th");
-      th.setAttribute("scope", "col");
-      th.textContent = name;
-      headRow.appendChild(th);
+    days.forEach(function (date) {
+      counts[statusOf(date)] += 1;
     });
-    thead.appendChild(headRow);
-    table.appendChild(thead);
 
-    var tbody = document.createElement("tbody");
-    var daysInMonth = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate();
-    var row = document.createElement("tr");
-    var filled = 0;
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-schedule-count]"),
+      function (el) {
+        var key = el.getAttribute("data-schedule-count");
+        if (Object.prototype.hasOwnProperty.call(counts, key)) {
+          el.textContent = counts[key].toLocaleString("ko-KR");
+        }
+      }
+    );
 
-    for (var blank = 0; blank < monthStart.getDay(); blank += 1) {
-      row.appendChild(emptyCell());
-      filled += 1;
+    var rangeEl = document.querySelector("[data-schedule-range]");
+    if (rangeEl) rangeEl.textContent = formatRange(today, rangeEnd);
+
+    var nextEl = document.querySelector("[data-schedule-next]");
+    if (nextEl) {
+      var next = nextClosed();
+      if (next) {
+        var holiday = holidayOf(next);
+        var isDefaultHoliday = holiday && !overrides[dateKey(next)];
+        nextEl.textContent = shortDate(next) + (isDefaultHoliday ? " · " + holiday : "");
+      } else {
+        nextEl.textContent = "4주 내 휴진 없음";
+      }
     }
+  }
 
-    for (var day = 1; day <= daysInMonth; day += 1) {
-      if (filled === 7) {
-        tbody.appendChild(row);
-        row = document.createElement("tr");
-        filled = 0;
+  function renderDays() {
+    host.innerHTML = "";
+
+    getDays().forEach(function (date) {
+      var status = statusOf(date);
+      var li = document.createElement("li");
+      li.className = "schedule-day schedule-day--" + status;
+
+      if (sameDay(date, today)) {
+        li.classList.add("is-today");
+        li.setAttribute("aria-current", "date");
       }
 
-      row.appendChild(
-        buildDayCell(new Date(monthStart.getFullYear(), monthStart.getMonth(), day))
+      var inner = document.createElement(adminMode ? "button" : "div");
+      inner.className = "schedule-day__inner";
+
+      if (adminMode) {
+        inner.type = "button";
+        inner.setAttribute("data-apply-date", dateKey(date));
+        inner.setAttribute(
+          "aria-label",
+          (sameDay(date, today) ? "오늘, " : "") +
+            fullDate(date) +
+            ", " +
+            CONFIG.labels[status] +
+            ". 선택한 상태로 변경"
+        );
+        inner.title = fullDate(date) + ", " + CONFIG.labels[status];
+      }
+
+      var weekday = document.createElement("span");
+      weekday.className = "schedule-day__weekday";
+      weekday.textContent = CONFIG.weekdays[date.getDay()];
+
+      var dateEl = document.createElement("span");
+      dateEl.className = "schedule-day__date";
+      dateEl.textContent = date.getMonth() + 1 + "/" + date.getDate();
+
+      var statusEl = document.createElement("span");
+      statusEl.className = "schedule-day__status";
+
+      var statusFull = document.createElement("span");
+      statusFull.className = "schedule-day__status-full";
+      statusFull.textContent = CONFIG.labels[status];
+
+      var statusShort = document.createElement("span");
+      statusShort.className = "schedule-day__status-short";
+      statusShort.textContent = CONFIG.shortLabels[status];
+
+      statusEl.appendChild(statusFull);
+      statusEl.appendChild(statusShort);
+
+      inner.appendChild(weekday);
+      inner.appendChild(dateEl);
+      inner.appendChild(statusEl);
+      li.appendChild(inner);
+      host.appendChild(li);
+    });
+  }
+
+  function syncTodayCard() {
+    var status = statusOf(today);
+    var now = new Date();
+    var nowMinutes = now.getHours() * 60 + now.getMinutes();
+    var statusText = "오늘 휴진";
+    var hoursText = "오늘은 휴진입니다.";
+    var statusClass = "is-closed";
+
+    if (status === "closed") {
+      var holidayName = holidayOf(today);
+      if (holidayName && !overrides[dateKey(today)]) {
+        statusText += " · " + holidayName;
+      }
+    } else {
+      var times = CONFIG.statusTimes[status];
+      var openMinutes = minutesOf(times.open);
+      var closeMinutes = minutesOf(times.close);
+      hoursText = CONFIG.hours[status];
+
+      if (nowMinutes < openMinutes) {
+        if (status === "afternoon") {
+          statusText = "오후 진료 시작 전";
+        } else if (status === "morning") {
+          statusText = "오전 진료 시작 전";
+        } else {
+          statusText = "진료 시작 전";
+        }
+      } else if (nowMinutes >= closeMinutes) {
+        statusText = "진료 종료";
+      } else {
+        statusText = "진료 중";
+        statusClass = "is-open";
+      }
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-today-status]"), function (el) {
+      el.className = "status-chip " + statusClass;
+      el.textContent = statusText;
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-today-hours]"), function (el) {
+      el.textContent = hoursText;
+    });
+  }
+
+  function updateStatusButtons() {
+    statusButtons.forEach(function (button) {
+      button.setAttribute(
+        "aria-pressed",
+        button.getAttribute("data-apply-status") === selectedStatus ? "true" : "false"
       );
-      filled += 1;
-    }
-
-    while (filled > 0 && filled < 7) {
-      row.appendChild(emptyCell());
-      filled += 1;
-    }
-
-    tbody.appendChild(row);
-    table.appendChild(tbody);
-    article.appendChild(table);
-
-    return article;
+    });
   }
 
-  var monthCursor = startOfMonth(rangeStart);
-  var lastMonth = startOfMonth(rangeEnd);
-
-  while (monthCursor <= lastMonth) {
-    host.appendChild(buildMonth(monthCursor));
-    monthCursor = addMonthsClamped(monthCursor, 1);
+  function announce(text) {
+    if (messageEl) messageEl.textContent = text;
   }
+
+  function render() {
+    updateSummary();
+    renderDays();
+    syncTodayCard();
+  }
+
+  if (adminMode && editor) {
+    editor.hidden = false;
+    updateStatusButtons();
+
+    statusButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        var status = button.getAttribute("data-apply-status");
+        if (!isStatus(status)) return;
+        selectedStatus = status;
+        updateStatusButtons();
+        announce(CONFIG.labels[status] + "를 선택했습니다. 날짜를 클릭하세요.");
+      });
+    });
+
+    host.addEventListener("click", function (event) {
+      var target = event.target.closest("[data-apply-date]");
+      if (!target) return;
+
+      var key = target.getAttribute("data-apply-date");
+      var parts = key.split("-");
+      var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      var fallback = defaultStatus(date);
+
+      if (selectedStatus === fallback) {
+        delete overrides[key];
+      } else {
+        overrides[key] = selectedStatus;
+      }
+
+      saveOverrides();
+      render();
+      announce(shortDate(date) + " · " + CONFIG.labels[selectedStatus] + "로 변경했습니다.");
+    });
+
+    if (resetButton) {
+      resetButton.addEventListener("click", function () {
+        overrides = {};
+        saveOverrides();
+        render();
+        announce("기본 일정으로 초기화했습니다.");
+      });
+    }
+  }
+
+  render();
 })();
-
