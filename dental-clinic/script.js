@@ -7,6 +7,11 @@
    - 상담 폼 · 주소 복사 · 맨 위로
    ========================================================= */
 
+var DENTAL_HOLIDAYS = {
+  "2026-12-25": "성탄절",
+  "2027-01-01": "신정"
+};
+
 (function () {
   "use strict";
 
@@ -232,6 +237,12 @@
     return Number(parts[0]) * 60 + Number(parts[1]);
   }
 
+  function dateKey(date) {
+    var month = date.getMonth() + 1;
+    var day = date.getDate();
+    return date.getFullYear() + "-" + (month < 10 ? "0" : "") + month + "-" + (day < 10 ? "0" : "") + day;
+  }
+
   function updateTodayStatus() {
     var now = new Date();
     var day = now.getDay();
@@ -246,7 +257,13 @@
       el.textContent = now.getMonth() + 1 + "월 " + now.getDate() + "일 " + DAY_NAMES[day];
     });
 
-    if (today) {
+    var holidayLabel = DENTAL_HOLIDAYS[dateKey(now)];
+
+    if (holidayLabel) {
+      statusText = "오늘 휴진 · " + holidayLabel;
+      hoursText = "오늘은 휴진입니다.";
+      statusClass = "is-closed";
+    } else if (today) {
       var openMinutes = minutesOf(today.open);
       var closeMinutes = minutesOf(today.close);
       hoursText = today.open + " – " + today.close;
@@ -600,3 +617,320 @@
     el.textContent = String(new Date().getFullYear());
   });
 })();
+
+/* =========================================================
+   진료 일정 달력 — 홈페이지 내 통합
+   오늘부터 두 달간의 정상진료·오후진료·휴진 일정을 렌더링합니다.
+
+   운영 규칙을 바꾸려면 아래 CONFIG와 DENTAL_HOLIDAYS를 수정하세요.
+   - rangeMonths: 오늘부터 표시할 기간(개월)
+   - weekly: 요일별 진료 유형 (0=일요일 … 6=토요일)
+   - holidays: DENTAL_HOLIDAYS (YYYY-MM-DD)
+   ========================================================= */
+(function initScheduleCalendar() {
+  "use strict";
+
+  var host = document.querySelector("[data-schedule-months]");
+  if (!host) return;
+
+  var CONFIG = {
+    rangeMonths: 2,
+
+    weekly: {
+      0: "closed",
+      1: "normal",
+      2: "normal",
+      3: "afternoon",
+      4: "normal",
+      5: "normal",
+      6: "closed"
+    },
+
+    labels: {
+      normal: "정상진료",
+      afternoon: "오후진료",
+      closed: "휴진"
+    },
+
+    shortLabels: {
+      normal: "정상",
+      afternoon: "오후",
+      closed: "휴진"
+    },
+
+    weekdays: ["일", "월", "화", "수", "목", "금", "토"],
+    longWeekdays: ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"]
+  };
+
+  function pad2(value) {
+    return (value < 10 ? "0" : "") + value;
+  }
+
+  function dateKey(date) {
+    return date.getFullYear() + "-" + pad2(date.getMonth() + 1) + "-" + pad2(date.getDate());
+  }
+
+  function startOfDay(date) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  }
+
+  function startOfMonth(date) {
+    return new Date(date.getFullYear(), date.getMonth(), 1);
+  }
+
+  function addDays(date, amount) {
+    var next = new Date(date);
+    next.setDate(next.getDate() + amount);
+    return next;
+  }
+
+  function addMonthsClamped(date, months) {
+    var target = new Date(date.getFullYear(), date.getMonth() + months, 1);
+    var lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+    target.setDate(Math.min(date.getDate(), lastDay));
+    return target;
+  }
+
+  function sameDay(a, b) {
+    return (
+      a.getFullYear() === b.getFullYear() &&
+      a.getMonth() === b.getMonth() &&
+      a.getDate() === b.getDate()
+    );
+  }
+
+  function holidayOf(date) {
+    return DENTAL_HOLIDAYS[dateKey(date)] || "";
+  }
+
+  function statusOf(date) {
+    return holidayOf(date) ? "closed" : CONFIG.weekly[date.getDay()];
+  }
+
+  function monthLabel(date) {
+    return date.getFullYear() + "년 " + (date.getMonth() + 1) + "월";
+  }
+
+  function fullDate(date) {
+    return (
+      date.getFullYear() +
+      "년 " +
+      (date.getMonth() + 1) +
+      "월 " +
+      date.getDate() +
+      "일 " +
+      CONFIG.longWeekdays[date.getDay()]
+    );
+  }
+
+  function shortDate(date) {
+    return (
+      date.getMonth() + 1 + "월 " + date.getDate() + "일 (" + CONFIG.weekdays[date.getDay()] + ")"
+    );
+  }
+
+  function formatRange(start, end) {
+    return (
+      start.getFullYear() +
+      ". " +
+      (start.getMonth() + 1) +
+      ". " +
+      start.getDate() +
+      ". (" +
+      CONFIG.weekdays[start.getDay()] +
+      ") – " +
+      end.getFullYear() +
+      ". " +
+      (end.getMonth() + 1) +
+      ". " +
+      end.getDate() +
+      ". (" +
+      CONFIG.weekdays[end.getDay()] +
+      ")"
+    );
+  }
+
+  var today = startOfDay(new Date());
+  var rangeStart = today;
+  var rangeEnd = addMonthsClamped(today, CONFIG.rangeMonths);
+  var counts = { normal: 0, afternoon: 0, closed: 0, total: 0 };
+  var nextClosed = null;
+
+  for (var cursor = new Date(rangeStart); cursor <= rangeEnd; cursor = addDays(cursor, 1)) {
+    var cursorStatus = statusOf(cursor);
+    counts[cursorStatus] += 1;
+    counts.total += 1;
+    if (!nextClosed && cursor > today && cursorStatus === "closed") {
+      nextClosed = new Date(cursor);
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-schedule-count]"), function (el) {
+    var key = el.getAttribute("data-schedule-count");
+    if (Object.prototype.hasOwnProperty.call(counts, key)) {
+      el.textContent = counts[key].toLocaleString("ko-KR");
+    }
+  });
+
+  var rangeEl = document.querySelector("[data-schedule-range]");
+  if (rangeEl) rangeEl.textContent = formatRange(rangeStart, rangeEnd);
+
+  var nextEl = document.querySelector("[data-schedule-next]");
+  if (nextEl) {
+    nextEl.textContent = nextClosed
+      ? shortDate(nextClosed) + (holidayOf(nextClosed) ? " · " + holidayOf(nextClosed) : "")
+      : "기간 내 휴진 없음";
+  }
+
+  function emptyCell() {
+    var td = document.createElement("td");
+    td.className = "schedule-cell schedule-cell--empty";
+    td.setAttribute("aria-hidden", "true");
+
+    var inner = document.createElement("div");
+    inner.className = "schedule-cell__inner";
+    td.appendChild(inner);
+
+    return td;
+  }
+
+  function buildDayCell(date) {
+    var td = document.createElement("td");
+    td.className = "schedule-cell";
+
+    var inner = document.createElement("div");
+    inner.className = "schedule-cell__inner";
+
+    var dateEl = document.createElement("span");
+    dateEl.className = "schedule-date";
+    dateEl.textContent = String(date.getDate());
+    inner.appendChild(dateEl);
+
+    var inRange = date >= rangeStart && date <= rangeEnd;
+
+    if (!inRange) {
+      td.classList.add("schedule-cell--outside");
+      td.setAttribute("aria-hidden", "true");
+      td.appendChild(inner);
+      return td;
+    }
+
+    var status = statusOf(date);
+    td.classList.add("schedule-cell--" + status);
+    td.setAttribute("data-status", status);
+
+    var statusEl = document.createElement("span");
+    statusEl.className = "schedule-status";
+
+    var statusFull = document.createElement("span");
+    statusFull.className = "schedule-status__full";
+    statusFull.textContent = CONFIG.labels[status];
+
+    var statusShort = document.createElement("span");
+    statusShort.className = "schedule-status__short";
+    statusShort.textContent = CONFIG.shortLabels[status];
+
+    statusEl.appendChild(statusFull);
+    statusEl.appendChild(statusShort);
+    inner.appendChild(statusEl);
+
+    var label = fullDate(date) + ", " + CONFIG.labels[status];
+    if (holidayOf(date)) label += " (" + holidayOf(date) + ")";
+    if (sameDay(date, today)) {
+      td.classList.add("is-today");
+      td.setAttribute("aria-current", "date");
+      label = "오늘, " + label;
+    }
+    td.setAttribute("aria-label", label);
+    td.title = label;
+
+    td.appendChild(inner);
+    return td;
+  }
+
+  function buildMonth(monthStart) {
+    var article = document.createElement("article");
+    article.className = "schedule-month";
+
+    var head = document.createElement("div");
+    head.className = "schedule-month__head";
+
+    var title = document.createElement("h3");
+    title.className = "schedule-month__title";
+    title.textContent = monthLabel(monthStart);
+    head.appendChild(title);
+
+    if (
+      monthStart.getFullYear() === today.getFullYear() &&
+      monthStart.getMonth() === today.getMonth()
+    ) {
+      var tag = document.createElement("span");
+      tag.className = "schedule-month__tag";
+      tag.textContent = "이번 달";
+      head.appendChild(tag);
+    }
+
+    article.appendChild(head);
+
+    var table = document.createElement("table");
+    table.className = "schedule-calendar";
+
+    var caption = document.createElement("caption");
+    caption.textContent = monthLabel(monthStart) + " 진료 일정";
+    table.appendChild(caption);
+
+    var thead = document.createElement("thead");
+    var headRow = document.createElement("tr");
+    CONFIG.weekdays.forEach(function (name) {
+      var th = document.createElement("th");
+      th.setAttribute("scope", "col");
+      th.textContent = name;
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    var tbody = document.createElement("tbody");
+    var daysInMonth = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate();
+    var row = document.createElement("tr");
+    var filled = 0;
+
+    for (var blank = 0; blank < monthStart.getDay(); blank += 1) {
+      row.appendChild(emptyCell());
+      filled += 1;
+    }
+
+    for (var day = 1; day <= daysInMonth; day += 1) {
+      if (filled === 7) {
+        tbody.appendChild(row);
+        row = document.createElement("tr");
+        filled = 0;
+      }
+
+      row.appendChild(
+        buildDayCell(new Date(monthStart.getFullYear(), monthStart.getMonth(), day))
+      );
+      filled += 1;
+    }
+
+    while (filled > 0 && filled < 7) {
+      row.appendChild(emptyCell());
+      filled += 1;
+    }
+
+    tbody.appendChild(row);
+    table.appendChild(tbody);
+    article.appendChild(table);
+
+    return article;
+  }
+
+  var monthCursor = startOfMonth(rangeStart);
+  var lastMonth = startOfMonth(rangeEnd);
+
+  while (monthCursor <= lastMonth) {
+    host.appendChild(buildMonth(monthCursor));
+    monthCursor = addMonthsClamped(monthCursor, 1);
+  }
+})();
+

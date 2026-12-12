@@ -91,7 +91,7 @@
           <li><a href="#services" data-nav-link>진료과목</a></li>
           <li><a href="#gallery" data-nav-link>시설</a></li>
           <li><a href="#hours" data-nav-link>진료안내</a></li>
-          <li><a href="#contact" data-nav-link>문의</a></li>
+          <li><a href="#schedule" data-nav-link>진료일정</a></li>
           <li class="nav__mobile"><a href="#contact">상담 예약</a></li>
         </ul>
       </nav>
@@ -543,7 +543,7 @@
               <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               공휴일은 휴진이며, 진료 시간은 병원 사정에 따라 변경될 수 있습니다.
             </p>
-            <a class="text-link" href="schedule.html">
+            <a class="text-link" href="#schedule">
               상세 진료 일정 보기 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </a>
           </div>
@@ -589,6 +589,55 @@
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+
+    <section class="section schedule" id="schedule" aria-labelledby="schedule-title">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow reveal">SCHEDULE</p>
+          <h2 class="section-title reveal" id="schedule-title">진료 일정</h2>
+          <p class="section-lead reveal">
+            오늘부터 두 달간의 정상진료·오후진료·휴진 일정을 달력에서 확인하세요.
+            내원 전 오늘의 진료 시간을 함께 확인해 주세요.
+          </p>
+        </header>
+
+        <div class="schedule__toolbar reveal">
+          <ul class="schedule-legend" aria-label="진료 유형별 일수">
+            <li class="schedule-legend__item schedule-legend__item--normal">
+              <span class="schedule-legend__dot" aria-hidden="true"></span>
+              <span class="schedule-legend__label">정상진료</span>
+              <strong class="schedule-legend__count" data-schedule-count="normal">–</strong><span class="schedule-legend__unit">일</span>
+            </li>
+            <li class="schedule-legend__item schedule-legend__item--afternoon">
+              <span class="schedule-legend__dot" aria-hidden="true"></span>
+              <span class="schedule-legend__label">오후진료</span>
+              <strong class="schedule-legend__count" data-schedule-count="afternoon">–</strong><span class="schedule-legend__unit">일</span>
+            </li>
+            <li class="schedule-legend__item schedule-legend__item--closed">
+              <span class="schedule-legend__dot" aria-hidden="true"></span>
+              <span class="schedule-legend__label">휴진</span>
+              <strong class="schedule-legend__count" data-schedule-count="closed">–</strong><span class="schedule-legend__unit">일</span>
+            </li>
+          </ul>
+          <div class="schedule__summary">
+            <p class="schedule__range" data-schedule-range aria-live="polite">오늘부터 두 달간의 진료 일정</p>
+            <p class="schedule__total">총 <strong data-schedule-count="total">–</strong>일 · 오늘 포함</p>
+            <p class="schedule__next">다음 휴진일 <strong data-schedule-next>–</strong></p>
+          </div>
+        </div>
+
+        <div class="schedule__months" data-schedule-months></div>
+        <noscript>
+          <p class="schedule__noscript">진료 일정을 확인하시려면 브라우저에서 JavaScript를 켜 주세요.</p>
+        </noscript>
+
+        <p class="schedule__note reveal">
+          <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+          <span>토요일·일요일·공휴일은 휴진입니다. 회색 날짜는 오늘부터 두 달간의 기간 밖이며, 진료 일정은 병원 사정에 따라 변경될 수 있습니다.</span>
+        </p>
       </div>
     </section>
 
@@ -697,7 +746,7 @@
           <li><a href="#doctors">의료진</a></li>
           <li><a href="#services">진료과목</a></li>
           <li><a href="#gallery">병원시설</a></li>
-          <li><a href="schedule.html">진료일정</a></li>
+          <li><a href="#schedule">진료일정</a></li>
         </ul>
       </nav>
 
