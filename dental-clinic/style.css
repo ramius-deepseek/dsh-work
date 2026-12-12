@@ -952,7 +952,7 @@ body.menu-open .to-top {
 
 .about__stat > span {
   font-size: 0.8rem;
-  color: var(--muted);
+  color: #5b6b7d;
 }
 
 /* ---------------------------------------------------------
@@ -1748,8 +1748,12 @@ body.menu-open .to-top {
 
 .location-map {
   position: relative;
+  display: block;
   height: 232px;
   overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
   background-color: #eaf5f3;
   background-image:
     linear-gradient(rgba(10, 30, 57, 0.045) 1px, transparent 1px),
@@ -1845,6 +1849,34 @@ body.menu-open .to-top {
   white-space: nowrap;
   transform: translateX(-50%);
   box-shadow: var(--shadow-sm);
+}
+
+.location-map__cta {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--navy-900);
+  color: var(--white);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.2s ease;
+}
+
+.location-map__cta i {
+  color: var(--mint-400);
+}
+
+.location-map:hover .location-map__cta {
+  background: var(--mint-600);
 }
 
 @keyframes map-pulse {
@@ -2273,6 +2305,17 @@ body.menu-open .to-top {
   color: var(--cal-closed-ink);
 }
 
+.schedule-day.is-past .schedule-day__inner {
+  border-color: #e4ebf1;
+  background: #f4f7f9;
+}
+
+.schedule-day.is-past .schedule-day__weekday,
+.schedule-day.is-past .schedule-day__date,
+.schedule-day.is-past .schedule-day__status {
+  color: #5b6b7d;
+}
+
 .schedule-day.is-today .schedule-day__inner {
   box-shadow: inset 0 0 0 2px var(--mint-500);
 }
@@ -2415,6 +2458,14 @@ button.schedule-day__inner:focus-visible {
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--white);
+}
+
+.contact__hours-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.62);
 }
 
 .contact__list a:hover {

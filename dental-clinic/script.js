@@ -292,6 +292,12 @@ var DENTAL_HOLIDAYS = {
       el.textContent = hoursText;
     });
 
+    var isClosedDay = Boolean(holidayLabel) || !today;
+    var quickText = "오늘(" + DAY_NAMES[day].charAt(0) + ") " + (isClosedDay ? "휴진" : hoursText);
+    Array.prototype.forEach.call(doc.querySelectorAll("[data-today-quick]"), function (el) {
+      el.textContent = quickText;
+    });
+
     Array.prototype.forEach.call(doc.querySelectorAll(".hours-table tr[data-day]"), function (row) {
       var isToday = Number(row.getAttribute("data-day")) === day;
       row.classList.toggle("is-today", isToday);
@@ -778,7 +784,8 @@ var DENTAL_HOLIDAYS = {
   }
 
   var today = startOfDay(new Date());
-  var rangeEnd = addDays(today, CONFIG.rangeDays - 1);
+  var gridStart = addDays(today, -today.getDay());
+  var rangeEnd = addDays(gridStart, CONFIG.rangeDays - 1);
   var overrides = loadOverrides();
 
   function loadOverrides() {
@@ -812,14 +819,13 @@ var DENTAL_HOLIDAYS = {
   function getDays() {
     var days = [];
     for (var i = 0; i < CONFIG.rangeDays; i += 1) {
-      days.push(addDays(today, i));
+      days.push(addDays(gridStart, i));
     }
     return days;
   }
 
   function nextClosed() {
-    for (var i = 1; i < CONFIG.rangeDays; i += 1) {
-      var date = addDays(today, i);
+    for (var date = addDays(today, 1); date <= rangeEnd; date = addDays(date, 1)) {
       if (statusOf(date) === "closed") return date;
     }
     return null;
@@ -844,7 +850,7 @@ var DENTAL_HOLIDAYS = {
     );
 
     var rangeEl = document.querySelector("[data-schedule-range]");
-    if (rangeEl) rangeEl.textContent = formatRange(today, rangeEnd);
+    if (rangeEl) rangeEl.textContent = formatRange(gridStart, rangeEnd);
 
     var nextEl = document.querySelector("[data-schedule-next]");
     if (nextEl) {
@@ -864,18 +870,23 @@ var DENTAL_HOLIDAYS = {
 
     getDays().forEach(function (date) {
       var status = statusOf(date);
+      var isPast = date < today;
       var li = document.createElement("li");
       li.className = "schedule-day schedule-day--" + status;
+
+      if (isPast) {
+        li.classList.add("is-past");
+      }
 
       if (sameDay(date, today)) {
         li.classList.add("is-today");
         li.setAttribute("aria-current", "date");
       }
 
-      var inner = document.createElement(adminMode ? "button" : "div");
+      var inner = document.createElement(adminMode && !isPast ? "button" : "div");
       inner.className = "schedule-day__inner";
 
-      if (adminMode) {
+      if (adminMode && !isPast) {
         inner.type = "button";
         inner.setAttribute("data-apply-date", dateKey(date));
         inner.setAttribute(
@@ -961,6 +972,11 @@ var DENTAL_HOLIDAYS = {
 
     Array.prototype.forEach.call(document.querySelectorAll("[data-today-hours]"), function (el) {
       el.textContent = hoursText;
+    });
+
+    var quickText = "오늘(" + CONFIG.weekdays[today.getDay()] + ") " + (status === "closed" ? "휴진" : CONFIG.hours[status]);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-today-quick]"), function (el) {
+      el.textContent = quickText;
     });
   }
 
