@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Fury Birds — 분노의 새들</title>
+  <meta name="description" content="새총을 당겨 돼지 요새를 무너뜨리는 2D 슬링샷 액션 게임. 8개 레벨, 5종의 새, 파괴 가능한 구조물과 TNT!">
+  <meta name="theme-color" content="#0c1a2e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='24' fill='%23e63946'/%3E%3Ccircle cx='24' cy='28' r='6' fill='%23fff'/%3E%3Ccircle cx='40' cy='28' r='6' fill='%23fff'/%3E%3Ccircle cx='25' cy='29' r='2.6' fill='%23111'/%3E%3Ccircle cx='41' cy='29' r='2.6' fill='%23111'/%3E%3Cpath d='M15 20l14 4M49 20l-14 4' stroke='%23111' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M42 36l14 5-14 6z' fill='%23ffb703'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="frame">
+      <canvas id="game" width="1440" height="810" aria-label="Fury Birds 게임 화면. 키보드로도 조작할 수 있습니다.">
+        이 브라우저는 Canvas를 지원하지 않습니다. 최신 브라우저를 사용해 주세요.
+      </canvas>
+
+      <!-- 인게임 HUD -->
+      <div id="hud" class="hud hidden">
+        <div class="hud-left">
+          <div class="hud-level">
+            <span id="hud-level-num" class="hud-level-num">레벨 1</span>
+            <span id="hud-level-name" class="hud-level-name">첫 번째 둥지</span>
+          </div>
+          <div class="hud-score" aria-live="polite">
+            <span class="hud-score-label">점수</span>
+            <strong id="hud-score">0</strong>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div id="hud-birds" class="hud-birds" aria-label="남은 새"></div>
+          <button id="btn-hud-sound" class="icon-btn" type="button" aria-label="소리 끄기" title="소리 (M)"></button>
+          <button id="btn-hud-restart" class="icon-btn" type="button" aria-label="다시 시작" title="다시 시작 (R)"></button>
+          <button id="btn-hud-pause" class="icon-btn" type="button" aria-label="일시정지" title="일시정지 (Esc)"></button>
+        </div>
+      </div>
+
+      <div id="hint-toast" class="hint-toast hidden" role="status"></div>
+
+      <!-- 타이틀 -->
+      <section id="screen-title" class="screen" aria-label="메인 메뉴">
+        <div class="title-inner">
+          <p class="eyebrow">SLINGSHOT ARCADE</p>
+          <h1 class="logo" aria-label="Fury Birds 분노의 새들">
+            <span class="logo-main">FURY <em>BIRDS</em></span>
+            <span class="logo-sub">분노의 새들</span>
+          </h1>
+          <p class="tagline">새총을 당겨 돼지 요새를 무너뜨려라!</p>
+          <div class="title-stars"><span class="star-glyph">★</span><span id="title-stars">0 / 24</span></div>
+          <div class="menu-buttons">
+            <button id="btn-play" class="btn btn-primary btn-big" type="button">게임 시작</button>
+            <button id="btn-levels" class="btn btn-big" type="button">레벨 선택</button>
+            <div class="menu-row">
+              <button id="btn-howto" class="btn btn-ghost" type="button">플레이 방법</button>
+              <button id="btn-title-sound" class="btn btn-ghost" type="button" aria-pressed="true">소리: 켜짐</button>
+            </div>
+          </div>
+          <p class="hint-line">드래그로 조준 · 놓아서 발사 · 비행 중 탭 / 스페이스로 능력</p>
+        </div>
+      </section>
+
+      <!-- 레벨 선택 -->
+      <section id="screen-levels" class="screen hidden" aria-label="레벨 선택">
+        <div class="panel levels-panel">
+          <div class="panel-head">
+            <button id="btn-levels-back" class="btn btn-small" type="button">← 돌아가기</button>
+            <h2>레벨 선택</h2>
+            <span id="levels-total" class="levels-total">★ 0 / 24</span>
+          </div>
+          <div id="level-grid" class="level-grid"></div>
+        </div>
+      </section>
+
+      <!-- 플레이 방법 -->
+      <section id="screen-howto" class="screen hidden" aria-label="플레이 방법">
+        <div class="panel howto-panel">
+          <div class="panel-head">
+            <button id="btn-howto-back" class="btn btn-small" type="button">← 돌아가기</button>
+            <h2>플레이 방법</h2>
+            <span></span>
+          </div>
+          <div class="howto-body">
+            <div class="howto-steps">
+              <div class="howto-step">
+                <span class="step-num">1</span>
+                <div><strong>새총을 당기세요</strong><p>새를 잡고 뒤로 당기면 궤적이 보여요. 놓으면 발사!</p></div>
+              </div>
+              <div class="howto-step">
+                <span class="step-num">2</span>
+                <div><strong>비행 중 능력 발동</strong><p>새가 날아가는 동안 화면을 탭하거나 <kbd>Space</kbd>를 누르세요.</p></div>
+              </div>
+              <div class="howto-step">
+                <span class="step-num">3</span>
+                <div><strong>돼지를 모두 처치!</strong><p>남은 새가 많을수록 보너스 점수가 커지고 별이 늘어나요.</p></div>
+              </div>
+            </div>
+            <h3 class="guide-title">새 친구들</h3>
+            <div id="bird-guide" class="bird-guide"></div>
+            <h3 class="guide-title">재질 팁</h3>
+            <div class="tips-grid">
+              <div class="tip tip-wood"><span class="tip-swatch"></span><div><strong>나무</strong><p>썬더의 번개 가속에 쉽게 부서져요.</p></div></div>
+              <div class="tip tip-ice"><span class="tip-swatch"></span><div><strong>얼음</strong><p>트리플의 분열 공격에 약해요.</p></div></div>
+              <div class="tip tip-stone"><span class="tip-swatch"></span><div><strong>돌</strong><p>단단해요. 밤의 폭발이나 TNT를 노리세요.</p></div></div>
+              <div class="tip tip-tnt"><span class="tip-swatch">TNT</span><div><strong>TNT 상자</strong><p>충격을 받으면 크게 폭발해 연쇄 반응을 일으켜요!</p></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 일시정지 -->
+      <section id="screen-pause" class="screen hidden" aria-label="일시정지">
+        <div class="panel modal-panel">
+          <p class="eyebrow">PAUSED</p>
+          <h2>일시정지</h2>
+          <div class="modal-buttons">
+            <button id="btn-resume" class="btn btn-primary btn-big" type="button">계속하기</button>
+            <button id="btn-pause-restart" class="btn btn-big" type="button">다시 시작</button>
+            <button id="btn-pause-levels" class="btn btn-big" type="button">레벨 선택</button>
+            <button id="btn-pause-sound" class="btn btn-ghost" type="button" aria-pressed="true">소리: 켜짐</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 결과 -->
+      <section id="screen-result" class="screen hidden" aria-label="레벨 결과">
+        <div class="panel modal-panel result-panel">
+          <p id="result-eyebrow" class="eyebrow">LEVEL 1</p>
+          <h2 id="result-title">레벨 클리어!</h2>
+          <div id="result-stars" class="result-stars" aria-label="별 0개"></div>
+          <div class="result-score"><span>최종 점수</span><strong id="result-score">0</strong></div>
+          <p id="result-best" class="result-best">최고 점수 0</p>
+          <p id="result-note" class="result-note"></p>
+          <div class="modal-buttons">
+            <button id="btn-result-primary" class="btn btn-primary btn-big" type="button">다음 레벨</button>
+            <div class="menu-row">
+              <button id="btn-result-retry" class="btn" type="button">다시 하기</button>
+              <button id="btn-result-levels" class="btn" type="button">레벨 선택</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="rotate-hint" class="rotate-hint" aria-hidden="true">
+        <div class="rotate-icon">⟳</div>
+        <p>가로로 돌려서 플레이하세요</p>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <p style="color:#fff;position:fixed;inset:0;display:grid;place-items:center;background:#0c1a2e;z-index:99">
+      이 게임을 플레이하려면 JavaScript를 켜 주세요.
+    </p>
+  </noscript>
+
+  <script src="js/vendor/matter.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

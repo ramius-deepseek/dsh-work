@@ -14,5 +14,6 @@ Hello from Superagent!
 | [`multi-file-project/`](multi-file-project/) | AI 랜딩 페이지 (HTML/CSS/JS 멀티 파일 프로젝트) | [#6](https://github.com/ramius-deepseek/dsh-work/issues/6) |
 | [`dental-clinic/`](dental-clinic/) | 연세김치과의원 홈페이지 + 진료 일정 달력 | [#13](https://github.com/ramius-deepseek/dsh-work/issues/13), [#17](https://github.com/ramius-deepseek/dsh-work/issues/17), [#18](https://github.com/ramius-deepseek/dsh-work/issues/18) |
 | [`agent-study/`](agent-study/) | 에이전트 학습 스크립트 | [#11](https://github.com/ramius-deepseek/dsh-work/issues/11) |
+| [`project-1/`](project-1/) | Fury Birds — 앵그리버드 스타일 2D 슬링샷 게임 (8개 레벨, 5종 새, Matter.js 물리) | [#20](https://github.com/ramius-deepseek/dsh-work/issues/20) |
 
 각 폴더의 README에 상세 설명이 있습니다.
