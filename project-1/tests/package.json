@@ -1,0 +1,15 @@
+{
+  "name": "fury-birds-tests",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Browser-based verification scripts for the Fury Birds game",
+  "type": "module",
+  "scripts": {
+    "test": "node smoke.mjs && node solve.mjs",
+    "smoke": "node smoke.mjs",
+    "solve": "node solve.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.56.0"
+  }
+}
