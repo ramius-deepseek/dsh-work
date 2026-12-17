@@ -211,6 +211,8 @@ try {
   const dragging = await dragSling(page, -70, 33);
   check('pointer down on the bird starts dragging', dragging);
   check('release launches the bird', await page.evaluate(() => window.__furyGame.phase === 'flying' && window.__furyGame.currentBird && Math.hypot(window.__furyGame.currentBird.velocity.x, window.__furyGame.currentBird.velocity.y) > 2));
+  await page.waitForTimeout(450);
+  check('camera stays fixed while the bird is flying', await page.evaluate(() => window.__furyGame.camera.x === 0));
   await page.waitForFunction(() => {
     const p = window.__furyGame.phase;
     return p === 'aiming' || p === 'won' || p === 'lost';
@@ -218,6 +220,11 @@ try {
   check('turn completes and a next bird loads (or level ends)', await page.evaluate(() => {
     const g = window.__furyGame;
     return g.currentBirdIndex >= 1 || g.phase === 'won' || g.phase === 'lost';
+  }));
+  check('camera stays fixed when lining up the next bird', await page.evaluate(() => window.__furyGame.camera.x === 0));
+  check('previous-shot trajectory dots are not retained', await page.evaluate(() => {
+    const g = window.__furyGame;
+    return g.prevTrail === undefined && g.currentTrail === undefined;
   }));
 
   await page.keyboard.press('KeyR');
@@ -253,6 +260,7 @@ try {
   });
   check('Space triggers the bird ability once', ability.used === true, JSON.stringify(ability));
   check('boost increases flight speed', ability.speed > speedBefore, speedBefore.toFixed(2) + ' → ' + ability.speed.toFixed(2));
+  check('camera stays fixed during boosted flight', await page.evaluate(() => window.__furyGame.camera.x === 0));
   await page.waitForFunction(() => {
     const p = window.__furyGame.phase;
     return p !== 'flying';

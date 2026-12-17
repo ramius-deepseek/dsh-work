@@ -68,8 +68,6 @@
     this.pendingExplosions = [];
     this.accumulator = 0;
     this.seedCounter = 0;
-    this.currentTrail = [];
-    this.prevTrail = [];
     this.soundThrottle = {};
     this.drag = { active: false, pointerX: 0, pointerY: 0 };
     this.stats = { shots: 0, blocksDestroyed: 0, pigsDefeated: 0 };
@@ -109,8 +107,6 @@
     this.accumulator = 0;
     this.paused = false;
     this.effects.reset();
-    this.prevTrail = [];
-    this.currentTrail = [];
     this.drag.active = false;
     this.camera.x = 0;
     this.soundThrottle = {};
@@ -259,7 +255,6 @@
     this.birds.push(bird);
     this.currentBird = bird;
     this.activeBirds = [];
-    this.currentTrail = [];
     this.turnTicks = 0;
     this.slowTicks = 0;
     this.winTick = -1;
@@ -388,8 +383,6 @@
     this.turnTicks = 0;
     this.slowTicks = 0;
     this.winTick = -1;
-    this.currentTrail = [];
-    this.prevTrail = [];
     this.stats.shots++;
     this.playSound('launch');
     this.effects.puffs(S.x, S.y, 4, 'rgba(255, 255, 255, 0.5)', {
@@ -842,8 +835,6 @@
 
   Game.prototype.endTurn = function () {
     if (this.pigsAlive <= 0) return;
-    this.prevTrail = this.currentTrail.slice();
-    this.currentTrail = [];
 
     var i, b;
     for (i = 0; i < this.activeBirds.length; i++) {
@@ -934,13 +925,6 @@
 
     if (this.phase !== 'flying') return;
     this.turnTicks++;
-
-    // previous-shot trajectory dots
-    var main = this.currentBird;
-    if (main && !main.game.dead && this.tick % 3 === 0) {
-      this.currentTrail.push({ x: main.position.x, y: main.position.y });
-      if (this.currentTrail.length > 260) this.currentTrail.shift();
-    }
 
     var moving = false;
     var i, b, sp;
@@ -1034,18 +1018,10 @@
         }
       }
 
-      // camera
-      if (this.phase === 'flying') {
-        var cb = this.currentBird;
-        if (cb && cb.position) {
-          var maxCam = Math.max(0, this.worldWidth - FB.VIEW.w) + 130;
-          var target = FB.clamp(cb.position.x - FB.VIEW.w * 0.54, 0, maxCam);
-          this.camera.x += (target - this.camera.x) * Math.min(1, dt * 4.2);
-        }
-      } else if (this.phase === 'aiming' || this.phase === 'dragging') {
-        this.camera.x += (0 - this.camera.x) * Math.min(1, dt * 4.2);
-        if (this.camera.x < 0.5) this.camera.x = 0;
-      }
+      // The camera is intentionally fixed: every level fits inside the 1440px
+      // view, so the scene must not scroll while a bird is in flight or when
+      // the slingshot is pulled again.
+      this.camera.x = 0;
     }
     this.effects.update(dt);
   };
