@@ -15,6 +15,25 @@ python3 -m http.server 8080
 # 브라우저에서 http://localhost:8080 접속
 ```
 
+## Streamlit 배포
+
+저장소 루트의 [`streamlit_app.py`](../streamlit_app.py)가 Streamlit 진입 파일입니다. `project-1/`의 CSS와 JS를 하나의 HTML 문서로 인라인해 `st.components.v1.html`로 렌더링하므로 별도 정적 서버나 Node 빌드 없이 동작합니다. (루트 `requirements.txt`에 `streamlit` 의존성이 들어 있습니다.)
+
+로컬에서 Streamlit으로 실행:
+
+```bash
+python3 -m pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+
+Streamlit Community Cloud 배포:
+
+1. <https://share.streamlit.io> 에서 **Create app** → 저장소 `ramius-deepseek/dsh-work` 연결 (Streamlit Cloud가 저장소에 접근할 수 있어야 합니다. 비공개 저장소는 공개 전환 또는 사용 중인 플랜의 비공개 저장소 지원 여부를 확인하세요.)
+2. Branch: `main` (또는 이 변경이 머지된 브랜치), **Main file path: `streamlit_app.py`**
+3. **Deploy** — `requirements.txt`가 자동 설치되고 페이지 전체에 게임이 표시됩니다.
+
+`streamlit_app.py`는 저장소 루트와 `project-1/` 안 어느 위치에 있어도 `index.html`을 찾도록 작성되어 있습니다.
+
 ## 게임 내용
 
 - **8개 레벨**: 맑은 낮 → 노을 → 설원 → 밤 → 사막 등 5가지 테마의 배경, 레벨별 구조물과 돼지 배치
@@ -113,6 +132,7 @@ node solve.mjs                    # 8개 레벨 클리어 가능 조합 탐색 (
 | After | `screenshots/after-level5-tnt.png` | 사막 테마 TNT 창고 — 레벨 5 |
 | After | `screenshots/after-level8-final.png` | 최종 결전 — 레벨 8 |
 | After | `screenshots/after-mobile-landscape.png` | 모바일 가로 화면 |
+| After | `screenshots/streamlit-app.png` | Streamlit으로 실행한 화면 (`streamlit run streamlit_app.py`) |
 | After | `screenshots/after-howto.png`, `after-pause.png`, `after-levels-locked.png` | 플레이 방법·일시정지·초기 레벨 선택 |
 
 관련 이슈: [#20](https://github.com/ramius-deepseek/dsh-work/issues/20)
