@@ -15,6 +15,25 @@ python3 -m http.server 8080
 # 브라우저에서 http://localhost:8080 접속
 ```
 
+## Streamlit 배포
+
+저장소 루트의 [`streamlit_app.py`](../streamlit_app.py)가 Streamlit 진입 파일입니다. `project-1/`의 CSS와 JS를 하나의 HTML 문서로 인라인해 `st.components.v1.html`로 렌더링하므로 별도 정적 서버나 Node 빌드 없이 동작합니다. (루트 `requirements.txt`에 `streamlit` 의존성이 들어 있습니다.)
+
+로컬에서 Streamlit으로 실행:
+
+```bash
+python3 -m pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+
+Streamlit Community Cloud 배포:
+
+1. <https://share.streamlit.io> 에서 **Create app** → 저장소 `ramius-deepseek/dsh-work` 연결 (Streamlit Cloud가 저장소에 접근할 수 있어야 합니다. 비공개 저장소는 공개 전환 또는 사용 중인 플랜의 비공개 저장소 지원 여부를 확인하세요.)
+2. Branch: `main` (또는 이 변경이 머지된 브랜치), **Main file path: `streamlit_app.py`**
+3. **Deploy** — `requirements.txt`가 자동 설치되고 페이지 전체에 게임이 표시됩니다.
+
+`streamlit_app.py`는 저장소 루트와 `project-1/` 안 어느 위치에 있어도 `index.html`을 찾도록 작성되어 있습니다.
+
 ## 게임 내용
 
 - **8개 레벨**: 맑은 낮 → 노을 → 설원 → 밤 → 사막 등 5가지 테마의 배경, 레벨별 구조물과 돼지 배치
@@ -25,6 +44,7 @@ python3 -m http.server 8080
 - **점수·별·진행 저장**: 레벨별 최고 점수와 별(최대 3개), 남은 새 보너스, `localStorage`에 저장
 - **사운드**: Web Audio API로 합성한 효과음과 배경 음악 (오디오 파일 없음, 끄기/켜기 가능)
 - **반응형 화면**: 16:9 프레임이 화면에 맞게 스케일, 터치·마우스·키보드 지원
+- **고정 화면**: 새가 날아가거나 다음 새를 당겨도 카메라가 움직이지 않으며, 이전 샷 궤적 잔상 없이 현재 조준 궤적만 표시
 
 ## 조작법
 
@@ -83,12 +103,13 @@ project-1/
 cd project-1/tests
 npm install
 npx playwright install chromium   # 이미 있으면 생략 (또는 CHROME_PATH 환경변수로 Chromium 지정)
-node smoke.mjs                    # UI·진행 저장·모바일 등 56개 체크 (약 1분)
+node smoke.mjs                    # UI·진행 저장·모바일 등 60개 체크 (약 1분)
 node solve.mjs                    # 8개 레벨 클리어 가능 조합 탐색 (약 1분)
 ```
 
 `smoke.mjs`는 실제 Chromium에서 마우스 드래그 발사, `Space` 능력, 일시정지, 결과 화면,
-`localStorage` 저장/새로고침, 잠긴 레벨, 실패 후 재도전, 모바일 가로/세로 화면까지 확인합니다.
+`localStorage` 저장/새로고침, 잠긴 레벨, 실패 후 재도전, 모바일 가로/세로 화면,
+비행 중·조준 중 카메라 고정과 이전 샷 궤적 미보존까지 확인합니다.
 `solve.mjs`는 디버그 훅으로 각 레벨의 실제 물리 시뮬레이션을 돌려 클리어 가능한 샷 조합을 찾습니다.
 
 ## 스크린샷 (Before / After)
@@ -96,6 +117,10 @@ node solve.mjs                    # 8개 레벨 클리어 가능 조합 탐색 (
 | 시점 | 파일 | 설명 |
 |------|------|------|
 | Before | `screenshots/before-baseline-project-1.png` | 기준 커밋 `065c009`의 `project-1/` — README.md만 있고 게임은 없음 |
+| Before (`e2210e8`) | `screenshots/fix-camera-before.png` | 첫 샷 비행 중 화면(카메라)이 오른쪽으로 이동하던 문제 (수정 전) |
+| After | `screenshots/fix-camera-after.png` | 비행 중에도 화면 고정 (수정 후) |
+| Before (`e2210e8`) | `screenshots/fix-trail-before.png` | 두 번째 새를 당길 때 첫 샷 궤적 잔상이 남던 문제 (수정 전) |
+| After | `screenshots/fix-trail-after.png` | 이전 샷 잔상 없이 현재 조준 궤적만 표시 (수정 후) |
 | After | `screenshots/after-title.png` | 타이틀 화면 |
 | After | `screenshots/after-aiming.png` | 레벨 1 조준(궤적 미리보기, HUD) |
 | After | `screenshots/after-in-flight.png` | 발사 직후 |
@@ -107,6 +132,7 @@ node solve.mjs                    # 8개 레벨 클리어 가능 조합 탐색 (
 | After | `screenshots/after-level5-tnt.png` | 사막 테마 TNT 창고 — 레벨 5 |
 | After | `screenshots/after-level8-final.png` | 최종 결전 — 레벨 8 |
 | After | `screenshots/after-mobile-landscape.png` | 모바일 가로 화면 |
+| After | `screenshots/streamlit-app.png` | Streamlit으로 실행한 화면 (`streamlit run streamlit_app.py`) |
 | After | `screenshots/after-howto.png`, `after-pause.png`, `after-levels-locked.png` | 플레이 방법·일시정지·초기 레벨 선택 |
 
 관련 이슈: [#20](https://github.com/ramius-deepseek/dsh-work/issues/20)

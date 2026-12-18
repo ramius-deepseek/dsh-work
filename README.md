@@ -17,3 +17,5 @@ Hello from Superagent!
 | [`project-1/`](project-1/) | Fury Birds — 앵그리버드 스타일 2D 슬링샷 게임 (8개 레벨, 5종 새, Matter.js 물리) | [#20](https://github.com/ramius-deepseek/dsh-work/issues/20) |
 
 각 폴더의 README에 상세 설명이 있습니다.
+
+`project-1/`의 Fury Birds 게임은 Streamlit Community Cloud에도 바로 배포할 수 있습니다. 저장소 루트의 [`streamlit_app.py`](streamlit_app.py)를 **Main file path**로 지정하세요. (의존성: 루트 [`requirements.txt`](requirements.txt))

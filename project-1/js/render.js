@@ -1097,16 +1097,8 @@
   }
 
   function drawTrajectories(ctx, game) {
-    // faint dots from the previous shot
-    var prev = game.prevTrail;
-    if (prev && prev.length) {
-      for (var i = 0; i < prev.length; i += 2) {
-        var p = prev[i];
-        if (p.x < game.camera.x - 50 || p.x > game.camera.x + FB.VIEW.w + 50) continue;
-        drawDot(ctx, p.x, p.y, 2.6, 0.45, false);
-      }
-    }
-    // predicted arc while aiming
+    // Predicted arc while aiming. Previous shots deliberately leave no dots
+    // behind, so the sky stays clear for the next shot.
     if (game.phase === 'dragging' && game.currentBird && !game.currentBird.game.dead) {
       var b = game.currentBird;
       var S = FB.SLING;
