@@ -1,0 +1,11 @@
+# Local secrets
+.env
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Local state files (the default location is ~/.kiwoom_autotrade/, but keep any
+# state file created next to the project out of git as well)
+*.state.json
+state.json
